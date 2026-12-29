@@ -32,4 +32,13 @@ runs:
         ARB_CANDIDATE: ${{ inputs.candidate }}
         ARB_BASELINE: ${{ inputs.baseline }}
         ARB_JUNIT: ${{ inputs.junit }}
-      run: python -I -S -B "$GITHUB_ACTION_PATH/scripts/recovery_action.py"
+      run: |
+        if ! python -I -S -c 'import sys; sys.exit(sys.version_info < (3, 12))'; then
+          echo '### ARB · invalid run' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Python 3.12 or newer is required.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'exit-code=2' >> "$GITHUB_OUTPUT"
+          echo 'verdict=invalid' >> "$GITHUB_OUTPUT"
+          echo '::error::ARB invalid run. Python 3.12 or newer is required.'
+          exit 2
+        fi
+        python -I -S -B "$GITHUB_ACTION_PATH/scripts/recovery_action.py"

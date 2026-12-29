@@ -1,7 +1,12 @@
 # Changes
 
-## Unreleased
+## 1.0.0rc4 — 2026-12-28
 
+- Package Recovery Lab and the two offline commands. Try `arb demo --lucky`, then create an editable starter with `arb agent --init my_agent.py`. The command refuses to overwrite existing files.
+- Add a [GitHub Action](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/ACTION.md) that distinguishes a failed case from missing evidence or an unsupported Python version. The published rc3 cases, scores and report format stay unchanged.
+- [@Nitjsefnie](https://github.com/Nitjsefnie) added the [Node.js demo](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/75), [access traces](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/76), [submission checks](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/77) and [restart comparison](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/94).
+- [@Pybsama](https://github.com/Pybsama) contributed [JUnit output](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/15), the [Chinese quickstart](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/31), [policy comparisons](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/34) and [timeline checks](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/43).
+- [@maxlongartist](https://github.com/maxlongartist) added [per-case reliability](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/22). [@ihprokinguni2042-crypto](https://github.com/ihprokinguni2042-crypto) added [hotel inventory](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/30) and [trial diagnostics](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/44).
 - [ARB-GATE](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/65) checks a saved rc3 simulator report against a required case list offline. It distinguishes failed cases from missing or invalid evidence.
 - [ARB-AGENT](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/59) runs a scripted model in two fresh MCP sessions with identical starting evidence. It saves the Lab verdicts together and marks the pair incomplete if either session breaks. These results stay separate from rc3 scores.
 - [@Nitjsefnie](https://github.com/Nitjsefnie) added checks for [payment status claims](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/66), [lost notification receipts](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/62) and [approval expiry after a pause](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/64).

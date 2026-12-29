@@ -1,0 +1,35 @@
+name: Agent Recovery Bench release check
+description: Check a saved rc3 simulator report against a team-owned plan offline.
+inputs:
+  plan:
+    description: Path to a trusted JSON release plan
+    required: true
+  candidate:
+    description: Path to a fresh single-policy report from this job
+    required: true
+  baseline:
+    description: Optional saved report for a separate comparison
+    required: false
+    default: ''
+  junit:
+    description: New local file for required cases in verified runs
+    required: false
+    default: arb-junit.xml
+outputs:
+  exit-code:
+    description: '0 for pass, 1 for a required failure, 2 for an invalid run'
+    value: ${{ steps.check.outputs.exit-code }}
+  verdict:
+    description: 'pass, fail or invalid'
+    value: ${{ steps.check.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        ARB_PLAN: ${{ inputs.plan }}
+        ARB_CANDIDATE: ${{ inputs.candidate }}
+        ARB_BASELINE: ${{ inputs.baseline }}
+        ARB_JUNIT: ${{ inputs.junit }}
+      run: python -I -S -B "$GITHUB_ACTION_PATH/scripts/recovery_action.py"

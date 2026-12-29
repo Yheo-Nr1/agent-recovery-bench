@@ -10,6 +10,7 @@
 - [#98](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/98) documents the [lucky retry study](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main/docs/lucky-retry). The question of when a service guarantee justifies a retry remains open in [#97](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/97). No grades or published results changed.
 - [#99](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/99) adds [release plans for saved AGENT pairs and Recovery Lab reimbursement reports](docs/GATE_LAB.md). Only the current source supports all three formats. The published rc4 gate still accepts only rc3 simulator reports.
 - The [GitHub Action](docs/ACTION.md) checks the same three formats and names the grader’s reasons for a failed case ([#100](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/100)). A baseline comparison still needs rc3 reports.
+- [examples/consumer](examples/consumer/) is a project to copy that checks [the agent its own job built](docs/ACTION.md#check-the-agent-that-this-job-built). A report of another agent or of an earlier attempt at the same commit is invalid ([#107](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/107)).
 
 ## 1.0.0rc4 — 2026-12-28
 

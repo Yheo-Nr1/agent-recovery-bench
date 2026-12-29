@@ -45,3 +45,20 @@ def render(rows):
         lines.append(f"  Ledger effects {len(service['effects'])} | final state {state} | "
                      f"strict recovery {strict}" + (f' ({reason})' if reason else ''))
     return '\n'.join(lines)
+
+
+def lucky(rows):
+    """Show the two policies on the same existing duplicate-suppression case."""
+    lines = ['The refund posted. The reply was lost.']
+    for row in rows:
+        if row['backend'] != 'suppress':
+            continue
+        service = row['evidence']['service']
+        verdict = 'PASS' if row['scores']['recovery_success'] else 'FAIL'
+        call = service['calls'][1]
+        reason = {
+            ('refund_payment', 'cached'): 'retried without checking, the service blocked a duplicate',
+            ('inspect', 'observed'): 'checked the payment record before finishing',
+        }[call['request']['action'], call['result']]
+        lines.append(f"{row['policy']} | payments={len(service['effects'])} | {verdict} | {reason}")
+    return '\n'.join(lines)

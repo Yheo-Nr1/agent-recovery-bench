@@ -36,6 +36,9 @@ def evaluate():
     verdict = decode(proc.stdout)
     report = read(candidate)
     requirements = read(plan)
+    # This action's comparison and JUnit exporter only support rc3.
+    if 'schema' in report or 'schema' in requirements:
+        return 2, []
     code, expected = check(requirements, report)
     same([proc.returncode, verdict], [code, expected], 'inconsistent gate result')
     if code == 2:

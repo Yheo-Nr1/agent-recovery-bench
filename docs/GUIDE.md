@@ -353,6 +353,7 @@ Include the [feature ID](https://github.com/ankitgoelcmu/agent-recovery-bench/is
 | [Metrics](METRICS.md) | Understand how ARB counts retries, duplicate effects and masked failures. |
 | [Prompt format](PROMPT_SPEC.md) | Inspect the instructions and response format used for model runs. |
 | [Limitations](LIMITATIONS.md) | Understand what the synthetic results can establish. |
+| [Suspected duplicate triage](DUPLICATE_TRIAGE.md) | Pause unsafe retries and hand off independent evidence without exposing private data. |
 
 Start with the [example policy](../examples/examples_policy.py) or walk through the [recorded results](../examples/recovery-results/README.md).
 

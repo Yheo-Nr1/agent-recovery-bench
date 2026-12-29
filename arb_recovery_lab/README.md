@@ -310,6 +310,7 @@ The [published benchmark](https://github.com/ankitgoelcmu/agent-recovery-bench#c
 
 | Feature | What you can verify | Design reference |
 |---|---|---|
+| [ARB-AGENT](MCP.md#run-a-scripted-agent-pair) · [#59](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/59) | Give a scripted agent the same evidence in two fresh MCP sessions. Compare decisions, payments and Lab verdicts. If either session is incomplete, the pair is incomplete. | [Pair runner](examples/agent_pair.py) |
 | [ARB-GATE](https://github.com/ankitgoelcmu/agent-recovery-bench#require-specific-cases-before-release) · [#57](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/57) | Check a saved rc3 simulator report against a separate plan. Missing or failing required cases block release. The gate does not read Lab reports yet. | [Release gate example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/release_gate.py) |
 | [ARB-EDIT](#pay-a-claim-that-can-still-be-edited) · [#54](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/54) | After an employee edits a claim, refresh it before review. Check the amount paid separately from authorization. | [Claim revision scenario](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/19) |
 | [ARB-SCOPE](#check-which-account-received-a-refund) · [#49](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/49) | Catch a wrong-account refund even after reversal. Detect a missing refund when a worker accepts the other account’s receipt. | [AppWorld](https://arxiv.org/abs/2407.18901) and [AWS on caller identity](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) |
@@ -323,7 +324,6 @@ The [published benchmark](https://github.com/ankitgoelcmu/agent-recovery-bench#c
 
 | Feature | First check |
 |---|---|
-| [ARB-AGENT · #59](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/59) | Use a scripted model with a local [MCP client](MCP.md). Start with the same public view for a posted and an absent payment. Save each verdict and flag incomplete sessions. |
 | [ARB-ACTION · #58](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/58) | Show verified failures separately from invalid runs in GitHub Actions. |
 | [ARB-INSPECT-TIMEOUT · #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) | Record a timeout in a separate opt-in trace. Replay it without treating silence as proof the refund failed. |
 

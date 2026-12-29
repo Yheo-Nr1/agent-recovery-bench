@@ -70,7 +70,7 @@ reference    append    inspect         observed     1        pass
 
 ### Published benchmark · [1.0.0rc3](https://pypi.org/project/agent-recovery-bench/1.0.0rc3/)
 
-Run 240 cases across eight workflows. Compare six built-in policies or bring a Python adapter. Use the offline simulator or the optional LangGraph engine. Save evidence as JSON and return a failing exit code in CI.
+Run 240 cases across eight workflows. Compare six built-in policies or bring a Python adapter. Use the offline simulator for all suites or the optional LangGraph engine for the combined suite. Save evidence as JSON and return a failing exit code in CI.
 
 | Domain | Workflows | What a repeated action can cost |
 |---|---|---|
@@ -122,15 +122,16 @@ To change one decision and see how both cases score, [test your own agent](../ar
 **Using PyPI?** In a fresh directory, download and review the sample policy before running it. It should pass all 128 combined cases.
 
 ~~~sh
-python3.12 -m pip install "agent-recovery-bench==1.0.0rc3"
-curl -fsSL https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc3/examples_policy.py -o my_policy.py
+python3.12 -m pip install "agent-recovery-bench==1.0.0rc4"
+curl -fsSL https://raw.githubusercontent.com/ankitgoelcmu/agent-recovery-bench/v1.0.0rc4/examples/examples_policy.py -o my_policy.py
 cat my_policy.py
-arb run --adapter my_policy.py --suite combined --strict
+arb run --adapter my_policy.py --suite combined --strict --out sample.json &&
+  arb validate sample.json
 ~~~
 
 **Using a checkout or source ZIP?**
 
-The [source ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
+The [source ZIP](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4) includes the sample policy and test suite. From its extracted directory, install the CLI with uv and run the example against 128 recovery cases. The example should pass all 128. You can then replace its decision logic with your own.
 
 ~~~sh
 uv venv --python 3.12 .venv
@@ -168,7 +169,7 @@ arb run --policy reference --strict
 arb run --suite combined --policy blind-retry --strict --out retry.json
 ~~~
 
-The second command intentionally exits **1**. For scripted runs **0** means verified, with every selected case passing if strict mode is on. **1** means a verified strict failure. **2** means a usage, file, dependency or verification error. In CI gate on `--strict` and keep the report even on failure.
+The second command intentionally exits **1**. For scripted runs **0** means verified, with every selected case passing if strict mode is on. **1** means a verified strict failure. **2** means a usage, file, dependency or verification error. Keep the report even on failure. A custom adapter can [exit with 0 before writing evidence](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/102). In CI require a fresh nonempty report and run the [gate](#require-specific-cases-before-release) independently. For Lab reports, use the appropriate verifier.
 
 ~~~sh
 arb validate retry.json
@@ -246,7 +247,7 @@ arb gate --plan "$out/plan.json" "$out/partial.json"
 arb gate --plan "$out/plan.json" "$out/second.json"
 ~~~
 
-Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. The rc4 package checks only rc3 simulator reports. From this branch, use the [AGENT and Recovery Lab plans](GATE_LAB.md) to verify saved pairs and reimbursement trials. The composite Action still checks rc3 only.
+Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. The published rc4 gate and the GitHub Action accept only rc3 simulator reports. The current source also supports [plans for AGENT pairs and Recovery Lab reimbursement trials](GATE_LAB.md).
 
 ### Tool comparison
 
@@ -258,7 +259,7 @@ We tested a refund that posted before its reply was lost. The agent retried with
 | [Agent Crash Test 0.1.0](https://github.com/pavloparaschakis/agent-crash-test/blob/3b69c5ad0dafe65726a9e78b6fb12e6a65389280/src/assertions.ts#L827-L909) | The effect count passed. Adding `query_before_retry` caught the missing check. | Naming the missing file directly blocked the run. Scanning the reduced directory alone passed. |
 | ARB rc4 | Strict recovery failed because the agent retried with no evidence of absence. | The plan required the omitted case by ID even when both reports omitted it. |
 
-These observations cover only the inputs and settings shown. Explicit file lists can enforce coverage in the other tools. A file can also exist while a particular case is missing from its contents.
+These observations cover only the inputs and settings shown. Explicit file lists can enforce coverage in the other tools. A file can also exist while a particular case is missing from its contents. The [lucky retry study](https://github.com/ankitgoelcmu/agent-recovery-bench/tree/main/docs/lucky-retry) tests what changes when the service explicitly promises to prevent a second refund.
 
 ### Publish a JUnit report
 
@@ -354,6 +355,8 @@ Start with the [example policy](../examples/examples_policy.py) or walk through 
 Tried the demo? A useful report describes the policy you tested, what you expected, and whether the final state and recovery grade differed. Use the [feedback template](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/new?template=reproduction.md) and share synthetic examples only.
 
 ## Cite ARB
+
+For the [rc4 package](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc4), use the [rc4 BibTeX entry](../CITATION.bib). For an unreleased checkout, add the commit SHA. Cite the frozen simulator separately when reporting rc3 scores.
 
 Goel, A. (2026). *Agent Recovery Bench* (Version 1.0.0rc3) [Computer software]. [GitHub release](https://github.com/ankitgoelcmu/agent-recovery-bench/releases/tag/v1.0.0rc3).
 

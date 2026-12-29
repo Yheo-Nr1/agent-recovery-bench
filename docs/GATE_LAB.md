@@ -2,7 +2,7 @@
 
 Choose a plan **before** running the build. The gate replays the evidence offline. Exit **0** means every required case passed, **1** means a verified required failure and **2** means the run is invalid or incomplete. Only 0 should allow release.
 
-Use a POSIX shell and [install the build containing this change](TESTING.md) in an active Python 3.12+ environment. Run both examples in the same shell. Neither needs a model or API key.
+Run both examples in the same POSIX shell from the root of the current source checkout with Python 3.12+ and SQLite. The commands use the checkout directly. No model, API key or installation is needed. The [published rc4 gate](GUIDE.md#require-specific-cases-before-release) accepts only rc3 simulator reports.
 
 ## Check a scripted agent
 
@@ -21,8 +21,8 @@ cat > "$work/agent-plan.json" <<'JSON'
   "required_cases": ["posted-retained-handoff-lost", "absent-retained-handoff-lost"]
 }
 JSON
-arb agent --agent safe --build-id demo-1 --out "$work/agent.json"
-arb gate --plan "$work/agent-plan.json" "$work/agent.json"
+python -m recovery_bench agent --agent safe --build-id demo-1 --out "$work/agent.json"
+python -m recovery_bench gate --plan "$work/agent-plan.json" "$work/agent.json"
 ~~~
 
 Expect **pass (0)**. The saved `arb` version identifies the rc3 simulator used by this build. The gate checks both episodes in either order, replays the actions and recomputes the grades. A different build ID, a timeout, a missing verdict or a grade that disagrees with replay produces **invalid (2)**.
@@ -46,7 +46,7 @@ cat > "$work/lab-plan.json" <<'JSON'
 JSON
 python -m arb_recovery_lab run --suite core --policy blind-retry --out "$work/lab.json"
 status=0
-arb gate --plan "$work/lab-plan.json" "$work/lab.json" || status=$?
+python -m recovery_bench gate --plan "$work/lab-plan.json" "$work/lab.json" || status=$?
 echo "Gate exit $status"
 ~~~
 

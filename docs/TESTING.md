@@ -2,7 +2,7 @@
 
 With Python 3.12+ and SQLite, install rc4 to run the [refund demo](GUIDE.md#try-the-refund-demo) and [test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) from an empty folder. Both run offline after installation. The developer checks below use a POSIX shell and a clean checkout.
 
-To run the commands below as `arb`, install the rc4 build from the checkout. Building from source needs a cached build backend or access to a package index.
+To run the commands below as `arb`, install the current checkout in a fresh environment. Building from source needs a cached build backend or access to a package index.
 
 ~~~sh
 uv venv --python 3.12 .venv
@@ -14,7 +14,7 @@ arb demo --lucky
 
 If you already built the wheel in `dist/`, replace the install line with `uv pip install --offline --python .venv/bin/python dist/agent_recovery_bench-1.0.0rc4-py3-none-any.whl`. The wheel includes the simulator, Recovery Lab, `arb gate` and `arb agent`. Use the checkout for tests, example scripts and guides.
 
-Expect package version **1.0.0rc4** and report implementation **1.0.0rc3**. The simulator keeps the published 240 cases, their scoring and the rc3 report format. The [release gate](GUIDE.md#require-specific-cases-before-release) reads only a single-policy rc3 simulator report. Lab and agent results stay separate. To reproduce the original package, use the [rc3 instructions](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/TESTING.md).
+Expect package version **1.0.0rc4** and report implementation **1.0.0rc3**. The simulator keeps the published 240 cases, their scoring and the rc3 report format. The [PyPI rc4 gate](GUIDE.md#require-specific-cases-before-release) reads only single-policy rc3 simulator reports. The current checkout also reads [saved AGENT pairs and Lab reports](GATE_LAB.md). Both builds still show the rc4 version, so use the source commands in that guide to check the new formats. To reproduce the original package, use the [rc3 instructions](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/TESTING.md).
 
 ## Core and record/replay
 

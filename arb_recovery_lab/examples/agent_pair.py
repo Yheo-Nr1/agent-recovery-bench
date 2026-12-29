@@ -1,4 +1,4 @@
-"""Run a scripted agent in two fresh MCP sessions with one missing receipt each."""
+"""Create a starter adapter or run an agent in two fresh MCP sessions."""
 
 import argparse
 import asyncio
@@ -7,6 +7,7 @@ import math
 import os
 import sys
 from contextlib import asynccontextmanager, closing, suppress
+from importlib.resources import files
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -199,11 +200,13 @@ async def run(args):
 
 def configure(parser):
     group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--init", type=Path, metavar="FILE.py",
+                       help="copy the starter to a new Python file and exit")
     group.add_argument("--agent", choices=SCRIPTS)
     group.add_argument("--adapter", type=Path, help="trusted Python file defining decide(view)")
-    parser.add_argument("--build-id", required=True)
-    parser.add_argument("--out", type=Path, required=True, help="new pair result file")
-    parser.add_argument("--timeout", type=float, default=10, help="seconds per case")
+    parser.add_argument("--build-id", help="build identifier, required for a run")
+    parser.add_argument("--out", type=Path, help="new pair result file, required for a run")
+    parser.add_argument("--timeout", type=float, help="seconds per case (default 10)")
     parser.add_argument("--reverse", action="store_true", help="start with the absent case")
 
 
@@ -214,9 +217,23 @@ def main():
 
 
 def execute(args, parser):
-    if not args.build_id.strip() or not math.isfinite(args.timeout) or args.timeout <= 0:
-        parser.error("supply a nonempty build ID and a finite, positive timeout")
     try:
+        if args.init is not None:
+            if args.build_id is not None or args.out is not None or args.timeout is not None or args.reverse:
+                parser.error("--init cannot be combined with --build-id, --out, --timeout or --reverse")
+            if args.init.suffix != ".py":
+                parser.error("--init requires a new .py file")
+            starter = files("arb_recovery_lab").joinpath("examples", "my_agent.py").read_bytes()
+            with args.init.open("xb") as stream:
+                stream.write(starter)
+            print(f"Created {args.init}")
+            return 0
+        if args.build_id is None or args.out is None:
+            parser.error("--build-id and --out are required for a run")
+        if args.timeout is None:
+            args.timeout = 10
+        if not args.build_id.strip() or not math.isfinite(args.timeout) or args.timeout <= 0:
+            parser.error("supply a nonempty build ID and a finite, positive timeout")
         return asyncio.run(run(args))
     except OSError as exc:
         parser.error(str(exc))

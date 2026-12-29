@@ -1,4 +1,4 @@
-"""Check one saved rc3 simulator report against a separate release plan."""
+"""Check a saved rc3, AGENT or Recovery Lab report against a separate release plan."""
 import argparse
 import json
 
@@ -25,6 +25,11 @@ def invalid(reason):
 
 
 def check(plan, report):
+    # The team selects the reader. A result cannot choose its own requirements.
+    if isinstance(plan, dict) and 'schema' in plan:
+        from .gate_lab import check_recovery
+        return check_recovery(plan, report)
+
     # Validate all evidence, including rows outside the required set. This also
     # restricts the report to one simulator policy and never runs a custom adapter.
     rows = by_case(report)
@@ -62,7 +67,7 @@ def check_plan(plan, report, rows):
 
 def configure(parser):
     parser.add_argument('--plan', required=True, help='team-owned JSON release plan')
-    parser.add_argument('report', help='saved single-policy simulator report')
+    parser.add_argument('report', help='one saved simulator report, AGENT pair or Lab report')
 
 
 def main():

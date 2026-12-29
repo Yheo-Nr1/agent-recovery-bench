@@ -20,7 +20,11 @@ def main():
                 # A clean exit before the terminal handshake is still an incomplete run.
                 print("null", file=sys.__stdout__, flush=True)
                 return
-            print(dump(decide(view)), file=sys.__stdout__, flush=True)
+            # Never serialize arbitrary return values or model text into the protocol.
+            actions = tuple(view["actions"])
+            decision = decide(view)
+            valid = type(decision) is str and decision in actions
+            print(dump(decision if valid else None), file=sys.__stdout__, flush=True)
 
 
 if __name__ == "__main__":

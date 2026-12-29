@@ -29,17 +29,19 @@ class Incomplete(Exception):
 
 
 @asynccontextmanager
-async def child(module, *args, env=None):
+async def child(module, *args, env=None, stderr=asyncio.subprocess.DEVNULL):
     proc = await asyncio.create_subprocess_exec(
         sys.executable, "-B", "-m", module, *args,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL, env=env,
+        stderr=stderr, env=env,
     )
     try:
         yield proc
         proc.stdin.close()
-        if await proc.stdout.read(1) or await proc.wait() != 0:
-            raise Incomplete("unexpected output or process failure")
+        if await proc.stdout.read(1):
+            raise Incomplete("unexpected output")
+        if await proc.wait() != 0:
+            raise Incomplete("crash")
     finally:
         if proc.returncode is None:
             with suppress(ProcessLookupError):
@@ -56,6 +58,18 @@ async def receive(proc):
     line = await proc.stdout.readline()
     if not line.endswith(b"\n"):
         raise Incomplete("early disconnect")
+    return json.loads(line, object_pairs_hook=unique)
+
+
+async def ask_agent(agent, view):
+    """Keep an invalid answer distinct from a missing reply or a crashed worker."""
+    try:
+        await send(agent, view)
+        line = await agent.stdout.readline()
+    except (BrokenPipeError, ConnectionResetError):
+        line = b""
+    if not line.endswith(b"\n"):
+        raise Incomplete("crash" if await agent.wait() else "disconnect")
     return json.loads(line, object_pairs_hook=unique)
 
 
@@ -93,15 +107,13 @@ async def interact(server, agent, replay, actions):
             raise Incomplete("unexpected public view")
         if view["done"]:
             break
-        await send(agent, view)
-        name = await receive(agent)
+        name = await ask_agent(agent, view)
         if name not in view["actions"]:
-            raise Incomplete("missing or unknown decision")
+            raise Incomplete("invalid_decision")
         actions.append(name)
         replay.act(name)
 
-    await send(agent, None)
-    if await receive(agent) is not None:
+    if await ask_agent(agent, None) is not None:
         raise Incomplete("missing end acknowledgement")
 
 
@@ -128,7 +140,8 @@ async def run_case(case, episode, client, timeout):
                 async with (
                     child("arb_recovery_lab.mcp_server", "--case", case.id, "--out", path,
                           env=server_env) as server,
-                    child("arb_recovery_lab.examples._agent_step", *client) as agent,
+                    # Inherit the operator's stderr. Tracebacks never enter the report.
+                    child("arb_recovery_lab.examples._agent_step", *client, stderr=None) as agent,
                 ):
                     await interact(server, agent, replay, actions)
                 # Both processes must exit cleanly, including after the last tool.

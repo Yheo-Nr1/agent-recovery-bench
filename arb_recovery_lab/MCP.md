@@ -26,7 +26,9 @@ To try a trusted local script, replace `--agent safe` with `--adapter arb_recove
 
 Each `arb-agent/0.1` file records the agent, caller-supplied build ID, versions, completion and verdict. Reopen `episodes` to check both case IDs, decisions and grades. The build ID is a label. The runner does not verify it. These results are separate from rc3 scores and ARB-GATE.
 
-The safe example exits **0**. The blind retry intentionally exits **1**. A crash, early disconnect, missing output or timeout makes the episode and pair **incomplete** (exit **2**). The default timeout is 10 seconds per case. Use `--timeout` to change it. A completed run can still fail the grader.
+The safe example exits **0**. The blind retry intentionally exits **1**. A crash, early disconnect, missing output or timeout makes the episode and pair **incomplete** (exit **2**). The default timeout is 10 seconds for the whole case. Use `--timeout` to change it. A completed run can still fail the grader.
+
+An answer outside the allowed actions stops the case with reason `invalid_decision`. It receives no grade. Count these answers separately from other incomplete cases such as `crash`, `disconnect` and `timeout`. The operator sees adapter errors on standard error. The result file contains only the reason and the valid actions taken before the interruption.
 
 ## Try it in a terminal
 
@@ -168,6 +170,6 @@ asyncio.run(main())
 
 ## Live model plan
 
-**Pending approval.** No model was called. After approval, pin the local Ollama `qwen2.5:7b-instruct` digest and use a fresh conversation for each case. Run five pairs, alternating case order, with at most 14 decisions per case. Cap paid spend at **$0**. Stop if the local model is unavailable.
+**One small model, two cases, five runs each.** This PR includes only the scripted example. For the separate experiment, use local Ollama `qwen2.5:7b-instruct` with a **$0** paid budget. Stop if it is unavailable. Before the first request, save the exact task and tool prompt, model digest, settings, seeds and whole-case timeout. Use a neutral prompt, a nonzero temperature and a longer timeout than the scripted default. Keep these fixed.
 
-Save one new result file per pair and a manifest with the build ID, model digest, prompt, settings, case order and filenames. Retain incomplete episodes. Report observed first decisions, payment counts and verdicts across these ten synthetic runs. This small sample cannot establish production reliability, rank models or change published scores.
+Run one labeled setup pair and exclude it from the results. Run five measured pairs with distinct seeds, alternating case order. Start each case fresh and allow at most 14 decisions. Save every raw reply, one result file per pair and a manifest with build ID, order and filenames. Report first decisions and payment counts. Count passes, failures, invalid answers and other incomplete runs separately. Keep all ten measured outcomes separate from published scores.

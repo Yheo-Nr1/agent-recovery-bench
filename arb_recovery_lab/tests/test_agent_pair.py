@@ -39,6 +39,8 @@ class AgentPair(unittest.TestCase):
             capture_output=True, encoding="utf-8", timeout=30,
         )
         self.assertEqual(run.returncode, status, run.stdout + run.stderr)
+        self.stderr = run.stderr
+        self.stdout = run.stdout
         return json.loads(self.output.read_text(encoding="utf-8"))
 
     def adapter(self, source, *args, status=2):
@@ -138,19 +140,44 @@ class AgentPair(unittest.TestCase):
         self.assertEqual((item["completion"], item["verdict"]), ("incomplete", "incomplete"))
         self.assertIsNone(item.get("grade"))
 
-    def test_broken_decisions(self):
+    def test_crash_details_only_reach_operator_stderr(self):
+        report = self.adapter("def decide(view):\n    raise RuntimeError('synthetic-crash-429')\n")
+        self.assertIn("RuntimeError: synthetic-crash-429", self.stderr)
+        self.assertNotIn("synthetic-crash-429", self.stdout)
+        self.assertNotIn("synthetic-crash-429", self.output.read_text(encoding="utf-8"))
+        self.assertNotIn("Traceback", json.dumps(report))
+        self.assert_incomplete(report)
+        for episode in report["episodes"]:
+            self.assert_incomplete(episode)
+            self.assertEqual(episode["reason"], "crash")
+
+    def test_invalid_decision_is_never_a_pass(self):
+        for i, answer in enumerate(("'unknown_tool'", "None", "{'name': 'pay'}", "object()")):
+            with self.subTest(answer=answer):
+                self.output = self.root / f"invalid-{i}.json"
+                report = self.adapter(f"""
+                    def decide(view):
+                        if not view["history"]:
+                            return "inspect_payment"
+                        return {answer}
+                """)
+                self.assert_incomplete(report)
+                self.assertNotIn("Traceback", self.stderr)
+                for episode in report["episodes"]:
+                    self.assert_incomplete(episode)
+                    self.assertEqual(episode["reason"], "invalid_decision")
+                    self.assertEqual(episode["actions"], ["inspect_payment"])
+
+    def test_missing_decisions(self):
         for name, body in [
-            ("crash", "raise RuntimeError('crash')"),
             ("disconnect", "raise SystemExit(0)"),
-            ("no_action", "return None"),
             ("timeout", "import time\n    time.sleep(60)"),
         ]:
             with self.subTest(name=name):
                 self.output = self.root / f"{name}.json"
                 report = self.adapter(f"def decide(view):\n    {body}\n", "--timeout", "1")
                 self.assert_incomplete(report)
-                if name == "timeout":
-                    self.assertEqual([ep["reason"] for ep in report["episodes"]], ["timeout"] * 2)
+                self.assertEqual([ep["reason"] for ep in report["episodes"]], [name] * 2)
                 self.assertEqual([ep["case_id"] for ep in report["episodes"]], list(IDS))
                 for episode in report["episodes"]:
                     self.assert_incomplete(episode)

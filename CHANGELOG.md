@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- [ARB-GATE](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/65) checks a saved rc3 simulator report against a required case list offline. It distinguishes failed cases from missing or invalid evidence.
+- [ARB-AGENT](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/59) runs a scripted model in two fresh MCP sessions with identical starting evidence. It saves the Lab verdicts together and marks the pair incomplete if either session breaks. These results stay separate from rc3 scores.
+- [@Nitjsefnie](https://github.com/Nitjsefnie) added checks for [payment status claims](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/66), [lost notification receipts](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/62) and [approval expiry after a pause](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/64).
+- [@Nitjsefnie](https://github.com/Nitjsefnie) included the Lab guides in the source archive and added [offline checks for the archive and installed wheel](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/68).
+- [@Brilliancoder](https://github.com/Brilliancoder) added [gallery export tests](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/67) to verify that edited files stay intact and invalid filenames are rejected.
 - [Chhayank Jain](https://github.com/chhayankjain) contributed [12 optional AgentProbe tests](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/45) for a refund whose confirmation is lost and whose status checks time out. The tests catch an unsafe retry even when the customer receives exactly one refund. [Run the suite offline](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/TESTING.md#optional-agentprobe) from the source checkout. These cases are outside the published scores.
 
 ## 1.0.0rc3

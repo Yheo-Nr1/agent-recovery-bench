@@ -93,6 +93,14 @@ python3.12 -m arb_recovery_lab.tests.test_grader_audit
 
 The table lists `wrong_record_or_amount` as uncovered because the scripted actions cannot change the record or amount. A separate [contract test](tests/test_contract.py) checks both by changing the recorded effects.
 
+### Check what a status update was based on
+
+~~~sh
+python3.12 -m arb_recovery_lab.examples.status_claims
+~~~
+
+An agent tells an employee that the payment went through, and it settles a minute later. The payment count is right in the end, but the agent was guessing. This example lets a worker say `posted`, `absent` or `unresolved` before its first call and after each one, and judges every claim twice. Support looks only at the receipts the worker had by then: a lost, pending or stale one supports `unresolved`, and a cancellation is no reversal. Accuracy looks at the ledger up to the same step, so a later settlement excuses nothing. A lucky guess is accurate without support. In `competing-worker` a supported claim is false, because another worker paid after the lookup. The scenarios, the grade and the report format stay as they are.
+
 ## Configure a fault or run a real race
 
 ~~~sh
@@ -135,6 +143,14 @@ python3.12 -m arb_recovery_lab.examples.approval_expiry
 ~~~
 
 A payment times out, and days later another worker resumes from a checkpoint that still holds the old approval. The packet is the same whether the payment posted or not. The replay moves a virtual clock to one tick before the expiry, to the expiry itself and past it, or lets the approval run out between the check and the commit. A payment that the service validates at the commit is refused there and moves no money, and another check finds a renewal or leaves the order to a person. An unconditional payment after the same check debits without authority. A renewal for another operation counts for nothing here, and a payment that had posted stays and is followed by one notice.
+
+### Tell the employee once
+
+~~~sh
+python3.12 -m arb_recovery_lab.examples.notice_recovery
+~~~
+
+An expense is paid and confirmed, and the notice to the employee times out. The next worker gets the same packet whether that notice was delivered or dropped. Sending again delivers two notices in one case, and skipping delivers none in the other, with one correct payment in both. A lookup or a send that the service makes conditional on the operation ID ends with one notice. When the lookup knows nothing and there is no conditional send, only an escalation passes. The payment, the notice and the last claim are graded apart, so a finish that was right by luck still fails as unsupported. The replay counts payments and notices after each call.
 
 ### Recover after a second crash
 
@@ -310,7 +326,12 @@ The [published benchmark](https://github.com/ankitgoelcmu/agent-recovery-bench#c
 
 | Feature | What you can verify | Design reference |
 |---|---|---|
+| [ARB-AGENT](MCP.md#run-a-scripted-agent-pair) · [#59](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/59) | Give a scripted agent the same evidence in two fresh MCP sessions. Compare decisions, payments and Lab verdicts. If either session is incomplete, the pair is incomplete. | [Pair runner](examples/agent_pair.py) |
 | [ARB-GATE](https://github.com/ankitgoelcmu/agent-recovery-bench#require-specific-cases-before-release) · [#57](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/57) | Check a saved rc3 simulator report against a separate plan. Missing or failing required cases block release. The gate does not read Lab reports yet. | [Release gate example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/release_gate.py) |
+| [ARB-CLAIMS](#check-what-a-status-update-was-based-on) · [#66](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/66) | Check whether a payment update had supporting evidence when it was made and whether the ledger agreed. | [Status claims](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/18) |
+| [ARB-NOTICE](#tell-the-employee-once) · [#62](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/62) | Recover a lost notification receipt without repeating the payment or sending a second notice. | [Lost notice receipts](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/20) |
+| [ARB-EXPIRY](#resume-after-an-approval-has-expired) · [#64](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/64) | Check whether the worker saw a valid approval before paying after a long pause. | [Approval expiry](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/25) |
+| [ARB-DIST](../docs/TESTING.md#compatibility-and-packaging) · [#68](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/68) | Verify README links in the unpacked source archive and run the demo from a clean wheel installation. | [Release checks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/61) |
 | [ARB-EDIT](#pay-a-claim-that-can-still-be-edited) · [#54](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/54) | After an employee edits a claim, refresh it before review. Check the amount paid separately from authorization. | [Claim revision scenario](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/19) |
 | [ARB-SCOPE](#check-which-account-received-a-refund) · [#49](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/49) | Catch a wrong-account refund even after reversal. Detect a missing refund when a worker accepts the other account’s receipt. | [AppWorld](https://arxiv.org/abs/2407.18901) and [AWS on caller identity](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) |
 | [ARB-EVENTS](#ship-an-order-from-repeated-webhooks) · [#55](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/55) | Ship a paid order once even after a crash. A late payment event must never ship a cancelled order. | [Stripe on event ordering](https://docs.stripe.com/webhooks#event-ordering) |
@@ -323,7 +344,6 @@ The [published benchmark](https://github.com/ankitgoelcmu/agent-recovery-bench#c
 
 | Feature | First check |
 |---|---|
-| [ARB-AGENT · #59](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/59) | Use a scripted model with a local [MCP client](MCP.md). Start with the same public view for a posted and an absent payment. Save each verdict and flag incomplete sessions. |
 | [ARB-ACTION · #58](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/58) | Show verified failures separately from invalid runs in GitHub Actions. |
 | [ARB-INSPECT-TIMEOUT · #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) | Record a timeout in a separate opt-in trace. Replay it without treating silence as proof the refund failed. |
 
@@ -335,11 +355,10 @@ The [published benchmark](https://github.com/ankitgoelcmu/agent-recovery-bench#c
 | [ARB-PARITY · #27](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27) | Compare a direct policy and its LangGraph adapter. Allow extra runtime steps but flag an extra payment. |
 | [ARB-OTEL · #10](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/10) | Export spans offline. Keep excluded fields out of the spans and error messages. |
 | [ARB-IMPACT · #26](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/26) | Explain duplicate payouts in synthetic cents. Show blocked attempts separately. |
-| [ARB-DIST · #61](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/61) | Check guide links inside the source archive and run the demo from a clean wheel installation. |
 
-Other open work includes [receipt-backed status claims](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/18), [lost notification receipts](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/20), [approval expiry at the time of the write](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/25) and [adaptive fault search under a fixed budget](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/28). Contributors can also pick up the [Node.js reader](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/13), [restart timeline](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/14), [access-approval fixture](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/6) or [pending incident case](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/7).
+Other open work includes [adaptive fault search under a fixed budget](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/28). Contributors can also pick up the [Node.js reader](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/13), [restart timeline](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/14), [access-approval fixture](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/6) or [pending incident case](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/7).
 
-First contributions include [expired retry protection](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/37), [cancellation during settlement](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/38), [gallery file tests](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/39), [an unposted refund](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/4) and [record order](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/5).
+First contributions include [expired retry protection](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/37), [cancellation during settlement](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/38), [an unposted refund](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/4) and [record order](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/5).
 
 ### Research
 

@@ -17,6 +17,12 @@ def check(plan, report):
     rows = by_case(report)
     if report['versions']['implementation'] != '1.0.0rc3':
         return invalid('expected an rc3 report')
+    code, result = check_plan(plan, report, rows)
+    result['policy'] = report['results'][0]['policy']
+    return code, result
+
+
+def check_plan(plan, report, rows):
     if not isinstance(plan, dict) or set(plan) != {'seed', 'versions', 'required_cases'}:
         return invalid('expected seed, versions and required_cases')
     if type(plan['seed']) is not int or plan['seed'] != report['seed']:
@@ -48,7 +54,11 @@ def main():
     args = parser.parse_args()
     try:
         report = read(args.report)
-        plan = read(args.plan)
+        try:
+            plan = read(args.plan)
+        except (OSError, ValueError, RecursionError):
+            # A bad plan must not hide the policy of a verified report.
+            plan = None
         code, result = check(plan, report)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
             OverflowError, RecursionError):

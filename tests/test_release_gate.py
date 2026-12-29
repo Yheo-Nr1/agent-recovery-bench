@@ -48,10 +48,12 @@ class ReleaseGate(unittest.TestCase):
 
     def test_pass_and_existing_failure(self):
         self.assertEqual(self.cli(plan(REQUIRED), self.reference, 0),
-                         dict(verdict='pass', required=1, missing=[], failed=[]))
+                         dict(verdict='pass', policy='reference', required=1, missing=[], failed=[]))
         diff = policy_diff(self.retry, self.retry)['suites']['combined']
         self.assertIn(REQUIRED, diff['unchanged_failures'])
-        self.assertEqual(self.cli(plan(REQUIRED), self.retry, 1)['failed'], [REQUIRED])
+        failure = self.cli(plan(REQUIRED), self.retry, 1)
+        self.assertEqual(failure['policy'], 'blind-retry')
+        self.assertEqual(failure['failed'], [REQUIRED])
         # Valid failures outside the release plan are advisory.
         self.assertEqual(check(plan(VISIBLE), self.retry)[0], 0)
 
@@ -62,6 +64,7 @@ class ReleaseGate(unittest.TestCase):
         self.assertEqual(policy_diff(left, right)['suites']['blackout']['regressions'], [])
         for report in (left, right):
             out = self.cli(plan(REQUIRED), report, 2)
+            self.assertEqual(out['policy'], 'reference')
             self.assertEqual(out['missing'], [REQUIRED])
             self.assertEqual(out['failed'], [])
 
@@ -86,7 +89,7 @@ class ReleaseGate(unittest.TestCase):
         rows = damaged['results'][0]['rows']
         other = next(r for r in rows if r['case'] == VISIBLE)
         other['evidence']['service']['effects'].clear()
-        self.cli(plan(REQUIRED), damaged, 2)
+        self.assertNotIn('policy', self.cli(plan(REQUIRED), damaged, 2))
         self.cli(plan(REQUIRED), run(['reference', 'blind-retry'], workflow='refund'), 2)
 
     def test_exact_plan_and_pins(self):
@@ -107,9 +110,22 @@ class ReleaseGate(unittest.TestCase):
         self.cli(plan('PRIVATE_MARKER'), self.reference, 2)
         self.cli(plan(REQUIRED), {'schema': 'arb-lab/0.1'}, 2)
 
+    def test_unverified_report_never_supplies_a_policy(self):
+        untrusted = deepcopy(self.reference)
+        untrusted['results'][0]['policy'] = 'PRIVATE_MARKER'
+        self.assertNotIn('policy', self.cli(plan(REQUIRED), untrusted, 2))
+        self.assertNotIn('policy', self.cli(plan(REQUIRED), '{}', 2))
+
+    def test_bad_plan_keeps_verified_policy(self):
+        for bad in (plan(), dict(plan(REQUIRED), seed=43), '{'):
+            with self.subTest(plan=bad):
+                self.assertEqual(self.cli(bad, self.reference, 2)['policy'], 'reference')
+
     def test_custom_report_is_replayed_without_loading_a_policy(self):
         saved = deepcopy(self.reference)
         saved['results'][0]['policy'] = 'custom'
+        self.assertEqual(self.cli(plan(REQUIRED), saved, 0)['policy'], 'custom')
+        self.assertEqual(self.cli(plan(FIRST), saved, 2)['policy'], 'custom')
         with patch('recovery_bench.reporting.get_policy', side_effect=AssertionError):
             self.assertEqual(check(plan(REQUIRED), saved)[0], 0)
 

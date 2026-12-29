@@ -54,14 +54,6 @@ node --test examples/node/read-demo.test.mjs
 
 The [demo reader](GUIDE.md#read-the-demo-in-nodejs) needs Node.js 18 or newer and no packages. One test reads a fresh `python -m recovery_bench demo --json` export and is skipped without Python 3.12.
 
-## Node.js reader
-
-~~~sh
-node --test examples/node/read-demo.test.mjs
-~~~
-
-It needs Node.js 18 or newer and no packages. One test reads a fresh `recovery_bench demo --json` export and is skipped without Python 3.12.
-
 ## Optional LangGraph
 
 Dependency setup needs a populated cache or package index. Use the pinned set for verification. The `langgraph` package extra also exposes both direct dependencies.

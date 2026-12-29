@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- [Chhayank Jain](https://github.com/chhayankjain) contributed [12 optional AgentProbe tests](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/45) for a refund whose confirmation is lost and whose status checks time out. The tests catch an unsafe retry even when the customer receives exactly one refund. [Run the suite offline](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/TESTING.md#optional-agentprobe) from the source checkout. These cases are outside the published scores.
+
 ## 1.0.0rc3
 
 - Introduce the benchmark through a lost refund receipt and show how to compare recovery policies in the playground, notebook and CLI.

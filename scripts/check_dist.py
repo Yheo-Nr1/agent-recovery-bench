@@ -1,8 +1,9 @@
-"""Build the source archive and the wheel, then check both outside the checkout.
+"""Build both distributions and exercise the installed CLI outside the checkout.
 
-Run it from a fresh checkout, in an environment with the build backend that pyproject.toml
-declares. It uses no package index, publishes nothing and leaves the checkout as it is.
+Run from clean source with the declared uv_build backend. Only the local wheel is
+installed. No package index, model, API key or publication step is involved.
 """
+from contextlib import chdir
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 import venv
 import zipfile
 
@@ -17,36 +19,125 @@ import uv_build
 
 ROOT = Path(__file__).resolve().parents[1]
 LINKS = [sys.executable, '-B', '-m', 'unittest', 'tests.test_demo.Compatibility.test_pypi_description_links']
-# With a PYTHONPATH the archive or the installation could import the checkout.
-ENV = {name: value for name, value in os.environ.items() if name != 'PYTHONPATH'}
+ENV = {k: v for k, v in os.environ.items() if k not in ('PYTHONPATH', 'PYTHONHOME', 'VIRTUAL_ENV')}
+ENV.update(PYTHONNOUSERSITE='1', PYTHONDONTWRITEBYTECODE='1', PIP_NO_INDEX='1', UV_OFFLINE='1')
 
 
-def run(step, *command, cwd):
+def run(step, *command, cwd, expected=0):
     print(step, flush=True)
-    result = subprocess.run(command, cwd=cwd, env=ENV, stdout=subprocess.PIPE, text=True)
-    if result.returncode:
-        raise SystemExit(f'{result.stdout}Failed: {step}')
+    result = subprocess.run(command, cwd=cwd, env=ENV, capture_output=True, text=True, timeout=90)
+    if result.returncode != expected:
+        raise SystemExit(f'{result.stdout}{result.stderr}Failed: {step} '
+                         f'(expected exit {expected}, got {result.returncode})')
     return result.stdout
+
+
+def check_gate(arb, cwd):
+    # Pin the release plan independently of the reports produced by this build.
+    required = 'refund/combined/full/withheld/done/append'
+    versions = dict(implementation='1.0.0rc3', dataset='1.0.0', scoring='1.0.0', report_schema='1.0.0')
+    plan = dict(seed=42, versions=versions, required_cases=[required])
+    (cwd / 'plan.json').write_text(json.dumps(plan), encoding='utf8')
+    gate = [arb, 'gate', '--plan', 'plan.json']
+    for verdict, policy, suite, code in [
+        ('pass', 'reference', 'combined', 0),
+        ('fail', 'blind-retry', 'combined', 1),
+        ('invalid', 'reference', 'blackout', 2),
+    ]:
+        report = f'{suite}-{policy}.json'
+        run(f'Create {report}', arb, 'run', '--seed', '42', '--workflow', 'refund',
+            '--suite', suite, '--policy', policy, '--out', report, cwd=cwd)
+        result = json.loads(run(f'Gate {report}, exit {code}', *gate, report, cwd=cwd, expected=code))
+        if result != dict(verdict=verdict, policy=policy, required=1,
+                          missing=[required] if code == 2 else [], failed=[required] if code == 1 else []):
+            raise SystemExit(f'Unexpected gate verdict for {report}: {result}')
+
+    damaged = json.loads((cwd / 'combined-reference.json').read_text(encoding='utf8'))
+    damaged['results'][0]['rows'].pop()
+    (cwd / 'damaged.json').write_text(json.dumps(damaged), encoding='utf8')
+    bad = json.loads(run('Gate damaged evidence, exit 2', *gate, 'damaged.json', cwd=cwd, expected=2))
+    if bad.get('verdict') != 'invalid' or 'policy' in bad:
+        raise SystemExit(f'Unexpected verdict for unverified evidence: {bad}')
+
+
+def check_agent(arb, cwd, source):
+    for agent, verdict, payments, code in [('safe', 'pass', [1, 1], 0), ('blind-retry', 'fail', [2, 1], 1)]:
+        args = ['--agent', agent, '--build-id', 'wheel-smoke', '--out']
+        installed = cwd / f'{agent}.json'
+        original = cwd / f'{agent}-source.json'
+        run(f'Installed agent {agent}, exit {code}', arb, 'agent', *args, installed, cwd=cwd, expected=code)
+        run(f'Source example {agent}', sys.executable, '-B', '-m', 'arb_recovery_lab.examples.agent_pair',
+            *args, original, cwd=source, expected=code)
+        pair = json.loads(installed.read_text(encoding='utf8'))
+        if pair != json.loads(original.read_text(encoding='utf8')):
+            raise SystemExit(f'Installed and source results differ for {agent}')
+        if (pair['completion'] != 'complete' or pair['verdict'] != verdict
+                or [e['grade']['payments'] for e in pair['episodes']] != payments
+                or any(e['completion'] != 'complete' or e['verdict'] != verdict for e in pair['episodes'])):
+            raise SystemExit(f'Unexpected saved pair for {agent}: {pair}')
+
+    adapter = cwd / 'local_agent.py'
+    adapter.write_bytes((source / 'arb_recovery_lab/examples/my_agent.py').read_bytes())
+    for verdict, code in [('pass', 0), ('incomplete', 2)]:
+        if code == 2:
+            adapter.write_text('def decide(view): return "invalid"\n', encoding='utf8')
+        output = cwd / f'adapter-{verdict}.json'
+        run(f'Installed adapter, exit {code}', arb, 'agent', '--adapter', adapter,
+            '--build-id', 'outside-repo', '--out', output, cwd=cwd, expected=code)
+        pair = json.loads(output.read_text(encoding='utf8'))
+        if pair['verdict'] != verdict or len(pair['episodes']) != 2:
+            raise SystemExit(f'Unexpected adapter result: {pair}')
+        if code == 2 and any(e.get('reason') != 'invalid_decision' for e in pair['episodes']):
+            raise SystemExit('An invalid decision must leave the episode incomplete')
 
 
 with tempfile.TemporaryDirectory() as folder:
     out = Path(folder).resolve()
+    if out.is_relative_to(ROOT):
+        raise SystemExit('Choose a temporary directory outside the checkout')
     run('README links in the checkout', *LINKS, cwd=ROOT)
-    os.chdir(ROOT)
-    archive = out / uv_build.build_sdist(str(out))
-    wheel = out / uv_build.build_wheel(str(out))
+    with chdir(ROOT):
+        archive = out / uv_build.build_sdist(str(out))
+        wheel = out / uv_build.build_wheel(str(out))
     with tarfile.open(archive) as files:
         files.extractall(out, filter='data')
-    run('README links in the source archive', *LINKS, cwd=out / archive.name.removesuffix('.tar.gz'))
+    source = out / archive.name.removesuffix('.tar.gz')
+    run('README links in the source archive', *LINKS, cwd=source)
 
-    with zipfile.ZipFile(wheel) as files:
+    # Users installing the source archive must get the same files as wheel users.
+    rebuilt = out / 'rebuilt'
+    rebuilt.mkdir()
+    with chdir(source):
+        second = rebuilt / uv_build.build_wheel(str(rebuilt))
+    with zipfile.ZipFile(wheel) as files, zipfile.ZipFile(second) as other:
         packages = {name.split('/')[0] for name in files.namelist() if '.dist-info/' not in name}
-    if packages != {'recovery_bench'}:
-        raise SystemExit(f'Unexpected files in the wheel: {sorted(packages)}')
+        if packages != {'recovery_bench', 'arb_recovery_lab'}:
+            raise SystemExit(f'Unexpected packages in the wheel: {sorted(packages)}')
+        if (set(files.namelist()) != set(other.namelist())
+                or any(files.read(name) != other.read(name) for name in files.namelist())):
+            raise SystemExit('Wheel built from the sdist differs from the checkout build')
+
     venv.create(out / 'smoke', with_pip=True)
-    run('Install the wheel without an index', out / 'smoke/bin/python', '-m', 'pip', 'install',
-        '--no-deps', '--no-index', wheel, cwd=out)
-    rows = json.loads(run('Demo from the installed wheel', out / 'smoke/bin/arb', 'demo', '--json', cwd=out))
+    windows = os.name == 'nt'
+    scripts = out / 'smoke' / ('Scripts' if windows else 'bin')
+    python = scripts / ('python.exe' if windows else 'python')
+    arb = scripts / ('arb.exe' if windows else 'arb')
+    cwd = out / 'outside'
+    cwd.mkdir()
+    version = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf8'))['project']['version']
+    run(f'Install agent-recovery-bench=={version} from the local wheel', python, '-I', '-m', 'pip',
+        '--isolated', 'install', '--no-deps', '--no-index', '--only-binary=:all:', '--find-links', out,
+        f'agent-recovery-bench=={version}', cwd=cwd)
+    run('Check for missing dependencies', python, '-I', '-m', 'pip', 'check', cwd=cwd)
+    identity = run('Installed version', arb, '--version', cwd=cwd)
+    if version not in identity:
+        raise SystemExit(f'Installed CLI did not report {version}: {identity}')
+    rows = json.loads(run('Installed demo', arb, 'demo', '--json', cwd=cwd))
     if len(rows) != 4 or any(row['verification_errors'] for row in rows):
         raise SystemExit(f'Expected four verified demo rows, got {len(rows)}')
+    lucky = run('Installed demo --lucky', arb, 'demo', '--lucky', cwd=cwd)
+    if 'blind-retry | payments=1 | FAIL' not in lucky or 'reference | payments=1 | PASS' not in lucky:
+        raise SystemExit(f'Unexpected lucky-retry demo: {lucky}')
+    check_gate(arb, cwd)
+    check_agent(arb, cwd, source)
 print(f'{archive.name} and {wheel.name} are ready')

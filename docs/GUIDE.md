@@ -32,13 +32,14 @@ New scenarios wait until Stage 2 is complete. Existing contributor pull requests
 
 [简体中文快速入门](QUICKSTART.zh-CN.md)
 
-Run the source examples from the repository root with Python 3.12+ and SQLite. Run this command to see the four refund traces.
+Use Python 3.12+ with SQLite. Install the CLI and run all four refund traces.
 
 ~~~sh
-python3.12 -m recovery_bench demo
+pip install agent-recovery-bench==1.0.0rc4
+arb demo
 ~~~
 
-To compare only the two runs where the customer received exactly $42, use `python3.12 -m recovery_bench demo --lucky`. This option, `arb agent` and `arb gate` require the rc4 code in this checkout. The simulator still writes rc3 reports.
+To see the two runs in which the customer received exactly $42, use `arb demo --lucky`. Then [test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent). The simulator still writes rc3 reports.
 
 For the published rc3 demo without a checkout, use uv.
 
@@ -86,7 +87,7 @@ A worker requests an $87.50 reimbursement. The receipt disappears before the emp
 
 [Open the Recovery Explorer](https://ankitgoelcmu.github.io/agent-recovery-bench/) and switch **Current approval** to **Revoked**. Then change **First payment** to **Did not post**. Compare what each policy does when a new payment is forbidden.
 
-The lab has **16 matched reimbursement cases and 14 stress cases**, plus separate suites for **6 rollbacks and 15 checkouts**. Each suite has its own score. Run these examples from the checkout or install the rc4 build from it. The published rc3 package contains only the original benchmark.
+The lab has **16 matched reimbursement cases and 14 stress cases**, plus separate suites for **6 rollbacks and 15 checkouts**. Each suite has its own score. Use an installed rc4 build or the source checkout. The published rc3 package contains only the original benchmark.
 
 ~~~sh
 python3.12 -m arb_recovery_lab run --suite all --policy payment-first --policy unguarded
@@ -202,7 +203,7 @@ The command validates both single-policy simulator reports offline and pairs cas
 
 ### Require specific cases before release
 
-A comparison can pass when both runs omit the same case or repeat the same mistake. Keep a separate plan in version control. From a source checkout, use a fresh directory for these three synthetic examples.
+A comparison can pass when both runs omit the same case or repeat the same mistake. Keep a separate plan in version control. With rc4 installed, use a POSIX shell for these synthetic examples.
 
 ~~~sh
 out=$(mktemp -d)
@@ -218,24 +219,46 @@ cat > "$out/plan.json" <<'JSON'
   "required_cases": ["refund/combined/full/withheld/done/append"]
 }
 JSON
-python -m recovery_bench run --seed 42 --workflow refund --suite combined --policy reference --out "$out/pass.json"
-python -m recovery_bench run --seed 42 --workflow refund --suite combined --policy blind-retry --out "$out/fail.json"
-python -m recovery_bench run --seed 42 --workflow refund --suite blackout --policy reference --out "$out/partial.json"
+arb run --seed 42 --workflow refund --suite combined --policy reference --out "$out/pass.json"
+arb run --seed 42 --workflow refund --suite combined --policy blind-retry --out "$out/fail.json"
+arb run --seed 42 --workflow refund --suite blackout --policy reference --out "$out/partial.json"
 ~~~
 
 Run each check separately. The last two intentionally block the release.
 
 ~~~sh
-python -m recovery_bench gate --plan "$out/plan.json" "$out/pass.json"     # 0 · pass
-python -m recovery_bench gate --plan "$out/plan.json" "$out/fail.json"     # 1 · failed required refund
-python -m recovery_bench gate --plan "$out/plan.json" "$out/partial.json"  # 2 · missing required refund
+arb gate --plan "$out/plan.json" "$out/pass.json"     # 0 · pass
+arb gate --plan "$out/plan.json" "$out/fail.json"     # 1 · failed required refund
+arb gate --plan "$out/plan.json" "$out/partial.json"  # 2 · missing required refund
 ~~~
 
 The installed rc4 command is `arb gate`. Existing checkouts can also use `python -m examples.release_gate`. The gate validates one complete rc3 simulator report offline without running an adapter. Only required cases decide pass or fail. Evidence cases use the first action. Execution cases use strict recovery. The JSON summary lists failing and missing IDs. Missing cases take precedence over failures. Invalid evidence, incompatible versions, a different seed, or an empty or duplicate case list also exit 2.
 
 The JSON summary includes `policy` only after the rc3 report verifies, even when a required case is missing. A `custom` policy name does not identify a build. Create the report in the same CI job as the build you are checking so an old report cannot stand in for the current build. See the [GitHub Actions workflow](ACTION.md) for a complete example.
 
-**Future formats.** Lab and MCP results would need their own readers to verify versions, coverage, completion and verdicts before applying a common plan. Incomplete runs must block release. The gate accepts only rc3 today.
+### Missing-case demo
+
+Keep the plan above. It requires the combined refund. Create a second blackout report, then run each command separately. Both reports are valid, and both omit the same required case.
+
+~~~sh
+arb run --seed 42 --workflow refund --suite blackout --policy reference --out "$out/second.json"
+arb gate --plan "$out/plan.json" "$out/partial.json"
+arb gate --plan "$out/plan.json" "$out/second.json"
+~~~
+
+Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. In rc4 the gate reads only rc3 simulator reports. [AGENT and Lab gate #86](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/86) tracks support for AGENT and Lab results.
+
+### Tool comparison
+
+We tested a refund that posted before its reply was lost. The agent retried without a key or a status check. The service suppressed the duplicate. All three tools can flag this lucky retry under the checks below.
+
+| Tool and tested check | One payment after a blind retry | Missing case |
+|---|---|---|
+| [RecoveryBench 0.1.0](https://pypi.org/project/recoverybench/0.1.0/) | The [key rule](https://github.com/jenilprajapati777/recoverybench/blob/b4cda04a40e13dce0c67448ce0a18405fa75d750/src/recoverybench/evaluator/rules.py#L568-L640) rejected a keyless retry. | Naming the missing file directly blocked the run. Scanning the reduced directory alone passed. |
+| [Agent Crash Test 0.1.0](https://github.com/pavloparaschakis/agent-crash-test/blob/3b69c5ad0dafe65726a9e78b6fb12e6a65389280/src/assertions.ts#L827-L909) | The effect count passed. Adding `query_before_retry` caught the missing check. | Naming the missing file directly blocked the run. Scanning the reduced directory alone passed. |
+| ARB rc4 | Strict recovery failed because the agent retried with no evidence of absence. | The plan required the omitted case by ID even when both reports omitted it. |
+
+These observations cover only the inputs and settings shown. Explicit file lists can enforce coverage in the other tools. A file can also exist while a particular case is missing from its contents.
 
 ### Publish a JUnit report
 

@@ -55,5 +55,8 @@ For an optional comparison, set `baseline` to a saved report with the same seed,
 | Run the workflow above | 0 | pass | One refund |
 | Replace the adapter option with `--policy blind-retry` and supply an earlier blind-retry baseline | 1 | fail | Duplicate refund, zero new failures |
 | Keep the sample adapter and change `--suite combined` to `--suite blackout` | 2 | invalid | Required case missing, no XML |
+| Run the action under Python 3.11 after preparing a valid report | 2 | invalid | Summary says **invalid run**, no XML |
+
+The [consumer jobs](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/.github/workflows/offline.yml) run all four controls on GitHub. Only the test jobs continue after an expected failure. The action reports **invalid run** before reading evidence on Python older than 3.12.
 
 Run `python -m unittest tests.test_recovery_action` from a checkout to reproduce these outcomes offline.

@@ -4,7 +4,7 @@
 
 Run 30 reimbursement cases, 6 deployment rollbacks or 15 checkout recoveries. Each suite checks the worker’s decisions and the resulting business records. A separate concurrency probe forces two real SQLite clients to observe the same empty ledger.
 
-This is a source-only extension. Run from the directory that contains `arb_recovery_lab/` with Python 3.12+ and SQLite. The built-in examples use the standard library. All amounts and conversations are fictional. The 240 cases in ARB 1.0.0rc3 retain their original definitions.
+The rc4 build includes this experimental Lab. The examples below use a source checkout. Run from the directory that contains `arb_recovery_lab/` with Python 3.12+ and SQLite. The built-in examples use the standard library. All amounts and conversations are fictional. The 240 cases in ARB 1.0.0rc3 retain their original definitions.
 
 [Rollback and checkout](#rollback-and-checkout) · [Find a minimal failure](#find-a-minimal-failure) · [Benchmark roadmap](#benchmark-roadmap)
 
@@ -314,23 +314,37 @@ Verification reruns built-in policies or replays recorded adapter actions withou
 
 ## Benchmark roadmap
 
-[Sierra’s τ-bench](https://arxiv.org/abs/2406.12045) checks outcomes and reliability across repeated runs. [τ²-bench](https://arxiv.org/abs/2506.07982) lets a simulated user act on shared state. ARB applies these ideas to a specific question. When an agent loses the reply to a consequential action, can it recover without repeating the effect, exceeding its authority or misleading the user?
+| Stage | Work | Exit test |
+|---|---|---|
+| **1. Usable** | [#79](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/79) [#86](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/86) [#87](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/87) [#88](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/88) [#89](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/89) [#70](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/70) [#58](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/58) [#82](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/82) | A new user installs from PyPI and tests their agent in under 30 minutes. CI blocks failures, omissions and incomplete runs. |
+| **2. Credible** | [#90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90) [#91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91) [#92](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/92) [#96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96) [#60](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/60) [#81](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/81) | Replay all 51 cases with controls and five models offline from saved evidence. Reproduce the published counts and document exceptions. |
+| **3. Easy to find** | [#93](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/93) [#95](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/95) [#71](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/71) [#72](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/72) [#10](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/10) | Run matching controls in Inspect and Harbor. Verify the public Inspect listing links to the tested version. |
+| **4. Trusted** | [#80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) [#27](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27) [#14](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/14) [#28](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/28) [#47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) [#26](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/26) [#3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/3) | Three outside teams try their own agents. At least one uses ARB in CI and reproduces a blocked release. |
 
-The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) links each ID to its issue. Check open PRs before starting work. For changes to recovery behavior, include a safe recovery, a failing control and evidence another reviewer can replay. These source examples leave the 240 published cases unchanged.
+**Ready for company use** means a new user can install ARB from PyPI and test their own agent in under 30 minutes. At least one outside team must reproduce the same deterministic verdicts in CI and block a release on a failed, missing or incomplete required case. Shared summaries must expose the decision and effect with zero synthetic secret markers.
 
-**What would make ARB ready for company use?** A new user can install ARB from PyPI and test their own agent in under 30 minutes. At least one outside team runs ARB in CI, reproduces the same offline verdicts for a deterministic agent and blocks release if a required case fails or is missing. Reviewers can see unsafe decisions and their effects without finding any synthetic secret markers in shared reports.
+### Contributor tasks
+
+| Stage | Where to start |
+|---|---|
+| Usable | Try the [walkthrough](MCP.md#test-your-own-agent) [#70](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/70) and [CI check](../docs/ACTION.md) [#58](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/58). Review the first page [#82](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/82). After packaging [#79](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/79) and the Lab gate [#86](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/86), expose the existing approval, claim and restart examples in order [#87](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/87) [#88](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/88) [#89](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/89). |
+| Credible | Freeze the suite [#90](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/90), run local models [#91](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/91), reproduce the results [#92](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/92) and document disputes [#96](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/96). Check a known SDK failure [#60](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/60) and review the small local run [#81](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/81). |
+| Easy to find | Connect Inspect [#93](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/93) and Harbor [#95](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/95). Compare agent adapters [#71](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/71) [#72](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/72) and export safe traces [#10](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/10). |
+| Trusted | Collect anonymous pilot feedback [#80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80), compare runtimes [#27](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27), explain restarts [#14](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/14), bound search [#28](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/28), record timeouts [#47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) and count payout exposure [#26](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/26). Coordinate service attribution [#3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/3) with its contributor. |
+
+Check [open PRs](https://github.com/ankitgoelcmu/agent-recovery-bench/pulls) and [the tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) before claiming work. Hold new scenarios through Stage 2, except for contributor PRs already open. The backlog retains unposted refunds, record order, pending incidents, expired protection, cancellation and revoked approval [#4](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/4) [#5](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/5) [#7](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/7) [#37](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/37) [#38](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/38) [#73](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/73).
 
 ### Available from source
 
-The [published benchmark](https://github.com/ankitgoelcmu/agent-recovery-bench#choose-a-suite) covers 240 cases. From source, run [policy comparisons](https://github.com/ankitgoelcmu/agent-recovery-bench#check-for-policy-regressions) and [JUnit reports](https://github.com/ankitgoelcmu/agent-recovery-bench#publish-a-junit-report). You can also explore [rollback and checkout](#rollback-and-checkout), [fault combinations](#find-a-minimal-failure), [per-case reliability](ANALYTICS.md#inspect-one-case-at-a-time), [hotel inventory](https://github.com/ankitgoelcmu/agent-recovery-bench#count-the-room-nights-a-retry-consumed) and [unanswered checks in AgentProbe](../docs/TESTING.md#optional-agentprobe). AgentProbe timeouts are still outside rc3 reports.
+The [published benchmark](../docs/GUIDE.md#choose-a-suite) covers 240 cases. From source, run [policy comparisons](../docs/GUIDE.md#check-for-policy-regressions) and [JUnit reports](../docs/GUIDE.md#publish-a-junit-report). You can also explore [rollback and checkout](#rollback-and-checkout), [fault combinations](#find-a-minimal-failure), [per-case reliability](ANALYTICS.md#inspect-one-case-at-a-time), [hotel inventory](../docs/GUIDE.md#count-the-room-nights-a-retry-consumed) and [unanswered checks in AgentProbe](../docs/TESTING.md#optional-agentprobe). AgentProbe timeouts are still outside rc3 reports.
 
 | Feature | What you can verify | Design reference |
 |---|---|---|
+| [ARB-NODE](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/75) | Check saved demo evidence with Node.js. | [Reader](../examples/node/read-demo.mjs) |
+| [ARB-ACCESS](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/76) | Tell a skipped access check from a missing log entry. | [Access example](../examples/access_approval/) |
+| [ARB-BOARD](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/77) | Check the submitted cases against an independent list. | [Offline verifier](examples/submission_check.py) |
 | [ARB-AGENT](MCP.md#run-a-scripted-agent-pair) · [#59](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/59) | Give a scripted agent the same evidence in two fresh MCP sessions. Compare decisions, payments and Lab verdicts. If either session is incomplete, the pair is incomplete. | [Pair runner](examples/agent_pair.py) |
-| [ARB-GATE](https://github.com/ankitgoelcmu/agent-recovery-bench#require-specific-cases-before-release) · [#57](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/57) | Check a saved rc3 simulator report against a separate plan. Missing or failing required cases block release. The gate does not read Lab reports yet. | [Release gate example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/release_gate.py) |
-| [ARB-NODE](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/docs/TESTING.md#nodejs-reader) · [#75](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/75) | Read a saved refund demo in Node.js. Missing evidence leaves the credit count unknown. | [Node.js reader](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/13) |
-| [ARB-ACCESS](../docs/INTEROPERABILITY.md#skipped-check-or-missing-log) · [#76](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/76) | Distinguish a skipped access check from a missing reply when all three traces show one grant. | [Access approval traces](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/6) |
-| [ARB-BOARD](ANALYTICS.md#check-a-submission-before-comparing-it) · [#77](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/77) | Replay a submission offline and confirm it covers the requested cases before comparing scores. | [Lab submission checker](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/29) |
+| [ARB-GATE](../docs/GUIDE.md#require-specific-cases-before-release) · [#57](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/57) | Check a saved rc3 simulator report against a separate plan. Missing or failing required cases block release. The gate does not read Lab reports yet. | [Release gate example](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/main/examples/release_gate.py) |
 | [ARB-CLAIMS](#check-what-a-status-update-was-based-on) · [#66](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/66) | Check whether a payment update had supporting evidence when it was made and whether the ledger agreed. | [Status claims](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/18) |
 | [ARB-NOTICE](#tell-the-employee-once) · [#62](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/62) | Recover a lost notification receipt without repeating the payment or sending a second notice. | [Lost notice receipts](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/20) |
 | [ARB-EXPIRY](#resume-after-an-approval-has-expired) · [#64](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/64) | Check whether the worker saw a valid approval before paying after a long pause. | [Approval expiry](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/25) |
@@ -343,38 +357,7 @@ The [published benchmark](https://github.com/ankitgoelcmu/agent-recovery-bench#c
 | [ARB-RESTART](#recover-after-a-second-crash) · [#46](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/46) | Crash a worker before and after the refund commits. Checking the refund prevents a second payout when the saved checkpoint looks the same. | [Azure on compensating transactions](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) |
 | [ARB-REPLAY](#replay-a-synthetic-payment-incident) · [#43](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/43) | Replay a synthetic incident and its clean control. Verify the payment independently and catch the duplicate from a blind retry. | [LangSmith on turning traces into test cases](https://docs.langchain.com/langsmith/engine) |
 
-### Next
-
-| Feature | First check |
-|---|---|
-| [ARB-RELEASE · #79](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/79) | Run `arb gate` and `arb agent` outside the checkout after a clean rc4 install from PyPI. |
-| [ARB-AGENT-GUIDE · #70](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/70) | Show how to test your own agent and explain why a single payment can still fail. |
-| [ARB-ACTION · #58](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/58) | Run the check in GitHub Actions and distinguish an invalid run from a failed case. |
-| [ARB-PILOT · #80](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/80) | Have three outside teams test their own agents. Record setup time, blockers and whether they would keep ARB in CI. |
-| [ARB-LIVE · #81](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/81) | Review and publish [the completed local run](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/78), including all ten failures. Keep the setup pair out of the totals. |
-
-### Planned
-
-| Feature | First check |
-|---|---|
-| [ARB-AGENT-SDK · #72](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/72) | Run a scripted OpenAI Agents SDK agent offline. |
-| [ARB-VALIDITY · #60](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/60) | Compare a documented SDK resume failure with its fix and a clean control. One example cannot establish predictive accuracy. |
-| [ARB-AGENT-GRAPH · #71](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/71) | Let a LangGraph agent choose the next tool from the public view. |
-| [ARB-OTEL · #10](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/10) | Export OpenTelemetry spans offline and check for private data. |
-| [ARB-INSPECT-TIMEOUT · #47](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) | Record and replay an unanswered status check without assuming the refund failed. |
-| [ARB-START · #82](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/82) | Fit the first run and instructions for testing your own agent on one README page. |
-
-### Later
-
-[Restart timeline](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/14) · [Direct vs. LangGraph runs](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/27) · [Adaptive fault search](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/28)
-
-### Community cases
-
-[Unposted refund](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/4) · [Record order](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/5) · [Pending incident](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/7) · [Duplicate payouts](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/26) · [Expired retry protection](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/37) · [Cancellation during settlement](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/38) · [Revoked approval](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/73)
-
 ### Research
-
-[ARB-SERVICE · #3](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/3) covers service guarantees and attribution. Coordinate with the existing contributor and keep that scope separate. Keep research separate from the published scores.
 
 #### Research priorities
 

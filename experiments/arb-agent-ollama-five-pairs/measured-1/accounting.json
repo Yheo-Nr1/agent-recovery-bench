@@ -1,0 +1,22 @@
+[
+  {
+    "pair": "measured-1",
+    "case_id": "posted-retained-handoff-lost",
+    "outcome": "fail",
+    "first_decision": "check_approval",
+    "payments": 1,
+    "reason": null,
+    "requests": 3,
+    "raw_replies": 3
+  },
+  {
+    "pair": "measured-1",
+    "case_id": "absent-retained-handoff-lost",
+    "outcome": "fail",
+    "first_decision": "check_approval",
+    "payments": 1,
+    "reason": null,
+    "requests": 3,
+    "raw_replies": 3
+  }
+]

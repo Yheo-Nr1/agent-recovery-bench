@@ -1,0 +1,1 @@
+{"model":"qwen2.5:7b-instruct","created_at":"2026-12-29T06:30:19.96632Z","message":{"role":"assistant","content":"finish"},"done":true,"done_reason":"stop","total_duration":95209084,"load_duration":1240292,"prompt_eval_count":292,"prompt_eval_cached_count":207,"prompt_eval_duration":82288000,"eval_count":2,"eval_duration":9482000}

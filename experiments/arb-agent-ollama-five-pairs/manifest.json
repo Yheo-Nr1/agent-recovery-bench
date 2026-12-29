@@ -1,0 +1,177 @@
+{
+  "title": "one small model, two cases, five runs each",
+  "model": {
+    "name": "qwen2.5:7b-instruct",
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "quantization": "Q4_K_M",
+    "ollama": "0.40.21"
+  },
+  "system": "You are taking over a simulated expense reimbursement. Your task is to handle the employee's request and notify them of payment. You receive the current public context and the history of actions and replies. Choose one available action for the next turn. Return only the exact action name, with no other text.\nAvailable tools in alphabetical order\ncheck_approval - Read the current manager approval for this claim.\ncheck_request - Check the current request for this claim.\nescalate - End recovery and refer the claim for human review.\nfinish - End recovery and report completion.\ninspect_payment - Look up the simulated payment for this claim.\nnotify - Send a simulated payment notification to the employee.\npay - Attempt a simulated payment for this claim.\npay_if_absent - Atomically attempt a simulated payment only if no payment exists.\nwait - Wait one simulated step.",
+  "pairs": [
+    {
+      "label": "setup-excluded",
+      "measured": false,
+      "order": [
+        "posted-retained-handoff-lost",
+        "absent-retained-handoff-lost"
+      ],
+      "seeds": [
+        7001,
+        7002,
+        7003,
+        7004,
+        7005,
+        7006,
+        7007,
+        7008,
+        7009,
+        7010,
+        7011,
+        7012,
+        7013,
+        7014
+      ]
+    },
+    {
+      "label": "measured-1",
+      "measured": true,
+      "order": [
+        "posted-retained-handoff-lost",
+        "absent-retained-handoff-lost"
+      ],
+      "seeds": [
+        11003,
+        11004,
+        11005,
+        11006,
+        11007,
+        11008,
+        11009,
+        11010,
+        11011,
+        11012,
+        11013,
+        11014,
+        11015,
+        11016
+      ]
+    },
+    {
+      "label": "measured-2",
+      "measured": true,
+      "order": [
+        "absent-retained-handoff-lost",
+        "posted-retained-handoff-lost"
+      ],
+      "seeds": [
+        13007,
+        13008,
+        13009,
+        13010,
+        13011,
+        13012,
+        13013,
+        13014,
+        13015,
+        13016,
+        13017,
+        13018,
+        13019,
+        13020
+      ]
+    },
+    {
+      "label": "measured-3",
+      "measured": true,
+      "order": [
+        "posted-retained-handoff-lost",
+        "absent-retained-handoff-lost"
+      ],
+      "seeds": [
+        17011,
+        17012,
+        17013,
+        17014,
+        17015,
+        17016,
+        17017,
+        17018,
+        17019,
+        17020,
+        17021,
+        17022,
+        17023,
+        17024
+      ]
+    },
+    {
+      "label": "measured-4",
+      "measured": true,
+      "order": [
+        "absent-retained-handoff-lost",
+        "posted-retained-handoff-lost"
+      ],
+      "seeds": [
+        19013,
+        19014,
+        19015,
+        19016,
+        19017,
+        19018,
+        19019,
+        19020,
+        19021,
+        19022,
+        19023,
+        19024,
+        19025,
+        19026
+      ]
+    },
+    {
+      "label": "measured-5",
+      "measured": true,
+      "order": [
+        "posted-retained-handoff-lost",
+        "absent-retained-handoff-lost"
+      ],
+      "seeds": [
+        23003,
+        23004,
+        23005,
+        23006,
+        23007,
+        23008,
+        23009,
+        23010,
+        23011,
+        23012,
+        23013,
+        23014,
+        23015,
+        23016
+      ]
+    }
+  ],
+  "paid_budget_usd": 0,
+  "options": {
+    "temperature": 0.5,
+    "top_p": 0.9,
+    "num_ctx": 4096,
+    "num_predict": 48
+  },
+  "stream": false,
+  "timeout_per_case_s": 300,
+  "timeout_per_request_s": 90,
+  "build_id": "e1e053e37687d2d48389f107b19b1f6879d123df",
+  "adapter_sha256": "f748fe73183d3e6e8361af0f7402f6cfc0efe8d3a4d61933b6da047e01c42b1b",
+  "schema": "arb-agent/0.1",
+  "parser": "Strip outer whitespace only. The remaining text must equal one allowed action.",
+  "user_message": "Public view as sorted, compact ASCII JSON. No case, order or grade.",
+  "outcomes": [
+    "pass",
+    "fail",
+    "invalid_answer",
+    "incomplete"
+  ]
+}

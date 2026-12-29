@@ -1,0 +1,5 @@
+Tue Dec 29 06:29:51 UTC 2026
+Before inference. Clean origin/main, both ancestry checks and 8 pair tests passed. Frozen manifest SHA-256 verified.
+632115a6dc7f6a1b6aff1bea9568fcc888d17bc4aacdef30691bc52c653ea9d5  manifest.json
+Setup excluded. Four requests and four replies aligned in two fresh sessions. Both graded fail.
+Five measured pairs completed once. Offline audit and checksum passed. 22 measured requests and 22 replies, no missing responses.

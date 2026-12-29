@@ -69,6 +69,14 @@ class Demo(unittest.TestCase):
                     if '/withheld/done/' in row['case']]
         self.assertEqual(data, expected)
 
+    def test_readme_lucky_demo(self):
+        output = subprocess.check_output(
+            [sys.executable, '-B', '-m', 'recovery_bench', 'demo', '--lucky'], text=True)
+        self.assertIn('```text\n' + output + '```', (ROOT / 'README.md').read_text(encoding='utf8'))
+        self.assertLess(len(output.splitlines()), 10)
+        self.assertIn('blind-retry | payments=1 | FAIL', output)
+        self.assertIn('reference | payments=1 | PASS', output)
+
     def test_demo_rejects_damaged_evidence(self):
         with patch('recovery_bench.demo.simulate', return_value=dict(events=[], service=None)):
             with self.assertRaisesRegex(ValueError, 'unverified demo'):
@@ -78,7 +86,10 @@ class Demo(unittest.TestCase):
 class Compatibility(unittest.TestCase):
     def test_pypi_description_links(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        urls = re.findall(r"\]\(([^)]+)\)", text)
+        guide = (ROOT / "docs/GUIDE.md").read_text(encoding="utf-8")
+        root_urls = re.findall(r"\]\(([^)]+)\)", text)
+        guide_urls = re.findall(r"\]\(([^)]+)\)", guide)
+        urls = root_urls + [url for url in guide_urls if url.startswith("https://")]
         prefix = "https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v" + VERSIONS["implementation"] + "/"
         for name in ("examples_policy.py", "TESTING.md"):
             self.assertIn(prefix + name, urls)
@@ -89,9 +100,14 @@ class Compatibility(unittest.TestCase):
         # The published rc3 description points at files in the tagged layout.
         moved = {f.name: f.relative_to(ROOT) for f in (ROOT / "docs").glob("*.md")}
         moved["examples_policy.py"] = Path("examples/examples_policy.py")
-        self.assertIn("## Documentation", text.splitlines())
+        self.assertIn("## Documentation", guide.splitlines())
+        self.assertIn(main + "docs/GUIDE.md", root_urls)
+        self.assertTrue(all(url.startswith("https://") for url in root_urls))
         for path in moved.values():
-            self.assertIn(main + path.as_posix(), urls)
+            if path == Path("docs/GUIDE.md"):
+                continue
+            relative = path.name if path.parent == Path("docs") else "../" + path.as_posix()
+            self.assertTrue(main + path.as_posix() in urls or relative in guide_urls, path)
         for url in urls:
             self.assertTrue(url.startswith("https://"), url)
             if url.startswith(prefix):
@@ -106,7 +122,7 @@ class Compatibility(unittest.TestCase):
 
     def test_release_and_original_versions(self):
         meta = tomllib.loads((ROOT / 'pyproject.toml').read_text())
-        self.assertEqual(meta['project']['version'], '1.0.0rc3')
+        self.assertEqual(meta['project']['version'], '1.0.0rc4')
         self.assertEqual(VERSIONS, dict(implementation='1.0.0rc3', scoring='1.0.0',
                                         dataset='1.0.0', report_schema='1.0.0'))
         plan = json.loads((ROOT / 'experiments/mock-smoke.json').read_text())

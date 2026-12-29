@@ -338,6 +338,8 @@ Verification reruns built-in policies or replays recorded adapter actions withou
 
 ## Benchmark roadmap
 
+**[What to pick next](../README.md#what-to-pick-next)** · P0 covers missing reports, CI, unanswered inspections and team pilots. P1 covers agent adapters and reproducible evidence. P2 covers later integrations and research. P3 holds new cases until Stage 2 is complete.
+
 | Stage | Work | Exit test |
 |---|---|---|
 | **1. Usable** | [Missing reports #102](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/102) · [AGENT and Lab in CI #100](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/100) · [Approval expiry #87](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/87) · [Status claims #88](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/88) · [Second crash #89](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/89) | A new user installs from PyPI and tests their agent in under 30 minutes. CI blocks failed, missing and incomplete runs. |

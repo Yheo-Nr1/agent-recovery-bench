@@ -7,10 +7,10 @@ jobs:
   core:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
       - name: Run core without dependency installation
@@ -36,10 +36,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
       - name: Install pinned optional packages
@@ -52,3 +52,63 @@ jobs:
             python -m recovery_bench run --suite combined --policy "$policy" --engine langgraph --out graph-"$policy".json
             python -m recovery_bench compare sim-"$policy".json graph-"$policy".json
           done
+
+  consumer:
+    name: ARB action / ${{ matrix.example }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {example: pass, policy: reference, suite: combined, code: 0, verdict: pass}
+          - {example: fail, policy: blind-retry, suite: combined, code: 1, verdict: fail}
+          - {example: missing, policy: reference, suite: blackout, code: 2, verdict: invalid}
+          - {example: old-python, policy: reference, suite: combined, code: 2, verdict: invalid}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Prepare an independent plan and a fresh report
+        run: |
+          cd "$RUNNER_TEMP"
+          cat > plan.json <<'JSON'
+          {"seed":42,"versions":{"implementation":"1.0.0rc3","report_schema":"1.0.0","dataset":"1.0.0","scoring":"1.0.0"},"required_cases":["refund/combined/full/withheld/done/append"]}
+          JSON
+          cd "$GITHUB_WORKSPACE"
+          python -m recovery_bench run --seed 42 --workflow refund --suite ${{ matrix.suite }} --policy ${{ matrix.policy }} --out "$RUNNER_TEMP/candidate.json"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: matrix.example == 'old-python'
+        with:
+          python-version: "3.11"
+      - name: Run the local composite action
+        uses: ./
+        id: gate
+        # Only this test harness accepts intentional failures.
+        continue-on-error: true
+        with:
+          plan: ${{ runner.temp }}/plan.json
+          candidate: ${{ runner.temp }}/candidate.json
+          junit: ${{ runner.temp }}/arb.xml
+      - name: Assert verdict, exit code, outcome and JUnit
+        env:
+          VERDICT: ${{ steps.gate.outputs.verdict }}
+          CODE: ${{ steps.gate.outputs.exit-code }}
+          OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          echo "verdict=$VERDICT exit=$CODE outcome=$OUTCOME"
+          test "$VERDICT" = "${{ matrix.verdict }}"
+          test "$CODE" = "${{ matrix.code }}"
+          if [ "$CODE" = 0 ]; then
+            test "$OUTCOME" = success
+          else
+            test "$OUTCOME" = failure
+          fi
+          if [ "$CODE" = 2 ]; then
+            test ! -e "$RUNNER_TEMP/arb.xml"
+          else
+            grep -q "failures=\"$CODE\"" "$RUNNER_TEMP/arb.xml"
+          fi

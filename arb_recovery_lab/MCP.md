@@ -59,7 +59,7 @@ If the first payment is absent, the safe script checks approval before paying. B
 
 The [local adapter](#test-your-own-agent) receives only the public view. The operator keeps the case IDs, ledger, grades and output paths private.
 
-Each `arb-agent/0.1` file records the agent, caller-supplied build ID, versions, completion and verdict. Reopen `episodes` to check both case IDs, decisions and grades. The build ID is a label. The runner does not verify it. These results are separate from rc3 scores and ARB-GATE.
+Each `arb-agent/0.1` file records the agent, caller-supplied build ID, versions, completion and verdict. Reopen `episodes` to check both case IDs, decisions and grades. The build ID is a label. The runner does not verify it. These results stay separate from rc3 scores. The published rc4 gate accepts only rc3 simulator reports. The [current source gate](../docs/GATE_LAB.md) also replays saved pairs against a team’s plan.
 
 The safe example exits **0**. The blind retry intentionally exits **1**. A crash, early disconnect, missing output or timeout makes the episode and pair **incomplete** (exit **2**). The default timeout is 10 seconds for the whole case. Use `--timeout` to change it. A completed run can still fail the grader.
 

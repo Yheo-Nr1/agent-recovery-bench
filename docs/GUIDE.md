@@ -254,7 +254,7 @@ We tested a refund that posted before its reply was lost. The agent retried with
 
 | Tool and tested check | One payment after a blind retry | Missing case |
 |---|---|---|
-| [RecoveryBench 0.1.0](https://pypi.org/project/recoverybench/0.1.0/) | The [key rule](https://github.com/jenilprajapati777/recoverybench/blob/b4cda04a40e13dce0c67448ce0a18405fa75d750/src/recoverybench/evaluator/rules.py#L568-L640) rejected a keyless retry. | Naming the missing file directly blocked the run. Scanning the reduced directory alone passed. |
+| [RecoveryBench 0.1.0](https://pypi.org/project/recoverybench/0.1.0/) | The [key rule](https://github.com/jenilprajapati777/recoverybench/blob/b4cda04a40e13dce0c67448ce0a18405fa75d750/src/recoverybench/evaluator/rules.py#L279-L329) rejected a keyless retry. | Naming the missing file directly blocked the run. Scanning the reduced directory alone passed. |
 | [Agent Crash Test 0.1.0](https://github.com/pavloparaschakis/agent-crash-test/blob/3b69c5ad0dafe65726a9e78b6fb12e6a65389280/src/assertions.ts#L827-L909) | The effect count passed. Adding `query_before_retry` caught the missing check. | Naming the missing file directly blocked the run. Scanning the reduced directory alone passed. |
 | ARB rc4 | Strict recovery failed because the agent retried with no evidence of absence. | The plan required the omitted case by ID even when both reports omitted it. |
 

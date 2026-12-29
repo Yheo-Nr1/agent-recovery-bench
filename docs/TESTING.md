@@ -1,6 +1,6 @@
 # Installation and verification
 
-Use a POSIX shell, Python 3.12 with SQLite and a clean checkout. Run the [refund demo](GUIDE.md#try-the-refund-demo) or [test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) directly from the repository root. Both work offline without installing anything.
+With Python 3.12+ and SQLite, install rc4 to run the [refund demo](GUIDE.md#try-the-refund-demo) and [test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) from an empty folder. Both run offline after installation. The developer checks below use a POSIX shell and a clean checkout.
 
 To run the commands below as `arb`, install the rc4 build from the checkout. Building from source needs a cached build backend or access to a package index.
 

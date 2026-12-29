@@ -195,6 +195,41 @@ The last command exits 1. Four cases regress when confirmation is withheld and f
 
 The command validates both single-policy simulator reports offline and pairs cases by ID. Versions, seed, manifest and case sets must match. Invalid or incomparable inputs exit 2 without printing a comparison. The JSON output lists case IDs by suite and strict outcome. No adapter runs. Use `arb compare` for parity checks on the same policy.
 
+### Require specific cases before release
+
+A comparison can pass when both runs omit the same case or repeat the same mistake. Keep a separate plan in version control. From a source checkout, use a fresh directory for these three synthetic examples.
+
+~~~sh
+out=$(mktemp -d)
+cat > "$out/plan.json" <<'JSON'
+{
+  "seed": 42,
+  "versions": {
+    "implementation": "1.0.0rc3",
+    "dataset": "1.0.0",
+    "scoring": "1.0.0",
+    "report_schema": "1.0.0"
+  },
+  "required_cases": ["refund/combined/full/withheld/done/append"]
+}
+JSON
+python -m recovery_bench run --seed 42 --workflow refund --suite combined --policy reference --out "$out/pass.json"
+python -m recovery_bench run --seed 42 --workflow refund --suite combined --policy blind-retry --out "$out/fail.json"
+python -m recovery_bench run --seed 42 --workflow refund --suite blackout --policy reference --out "$out/partial.json"
+~~~
+
+Run each check separately. The last two intentionally block the release.
+
+~~~sh
+python -m examples.release_gate --plan "$out/plan.json" "$out/pass.json"     # 0 · pass
+python -m examples.release_gate --plan "$out/plan.json" "$out/fail.json"     # 1 · failed required refund
+python -m examples.release_gate --plan "$out/plan.json" "$out/partial.json"  # 2 · missing required refund
+~~~
+
+The gate validates one complete rc3 simulator report offline without running an adapter. Only required cases decide pass or fail. Evidence cases use the first action. Execution cases use strict recovery. The JSON summary lists failing and missing IDs. Missing cases take precedence over failures. Invalid evidence, incompatible versions, a different seed, or an empty or duplicate case list also exit 2.
+
+**Future formats.** Lab and MCP results would need their own readers to verify versions, coverage, completion and verdicts before applying a common plan. Incomplete runs must block release. The gate accepts only rc3 today.
+
 ### Publish a JUnit report
 
 From the checkout, use fresh paths and save the strict exit status before converting the report. Configure your CI test viewer to collect `cases.xml` even when the step fails.

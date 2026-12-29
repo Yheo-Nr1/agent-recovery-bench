@@ -43,7 +43,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned optional packages
-        run: python -m pip install -r requirements/requirements-langgraph.txt
+        run: python -m pip install -r requirements/requirements-langgraph.txt -r requirements/requirements-opentelemetry.txt
       - name: Check restart and parity offline
         run: |
           python scripts/check.py --full

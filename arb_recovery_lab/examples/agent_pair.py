@@ -197,8 +197,7 @@ async def run(args):
     return {"pass": 0, "fail": 1, "incomplete": 2}[result["verdict"]]
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def configure(parser):
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--agent", choices=SCRIPTS)
     group.add_argument("--adapter", type=Path, help="trusted Python file defining decide(view)")
@@ -206,7 +205,15 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="new pair result file")
     parser.add_argument("--timeout", type=float, default=10, help="seconds per case")
     parser.add_argument("--reverse", action="store_true", help="start with the absent case")
-    args = parser.parse_args()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    configure(parser)
+    return execute(parser.parse_args(), parser)
+
+
+def execute(args, parser):
     if not args.build_id.strip() or not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("supply a nonempty build ID and a finite, positive timeout")
     try:

@@ -246,7 +246,7 @@ arb gate --plan "$out/plan.json" "$out/partial.json"
 arb gate --plan "$out/plan.json" "$out/second.json"
 ~~~
 
-Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. In rc4 the gate reads only rc3 simulator reports. [AGENT and Lab gate #86](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/86) tracks support for AGENT and Lab results.
+Each gate exits **2** and names `refund/combined/full/withheld/done/append`. A comparison of the two partial reports would have no difference to flag. Keep the required list independent of either report. The rc4 package checks only rc3 simulator reports. From this branch, use the [AGENT and Recovery Lab plans](GATE_LAB.md) to verify saved pairs and reimbursement trials. The composite Action still checks rc3 only.
 
 ### Tool comparison
 

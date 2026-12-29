@@ -274,6 +274,28 @@ For example, a [deliberately faulty test adapter](tests/test_sweep.py) escalates
 
 Use `--strict` for a CI gate. Exit 1 means a verified failure and exit 2 means the sweep was unavailable. Keep `report.json` out of agent context because it includes hidden state.
 
+### When you can only pay for 20 episodes
+
+~~~sh
+python3.12 -m arb_recovery_lab.examples.adaptive_sweep
+python3.12 -m arb_recovery_lab.examples.adaptive_sweep --policy unguarded --budget 20 --seed 0 --out search
+python3.12 -m arb_recovery_lab.examples.adaptive_sweep --adapter arb_recovery_lab/examples/my_agent.py --budget 20
+~~~
+
+All 137 cases can be too many for a slow agent. This search starts with the two base controls and picks each further case from what it has seen: changes that have not run together yet come first, and among them those whose runs brought new replies. At the first strict failure it runs the smaller cases and the failure again. If a base control fails, the other one still runs before that. The [failure is minimal](#find-a-minimal-failure) only if they all pass and it fails again. If the budget ends before that, it is reported as unconfirmed. Every started episode counts, also a confirmation and one in which the adapter broke off. `record.json` lists the cases that ran and those that did not, and each episode has a report that `verify` can read.
+
+The first command compares it with a uniform choice from the same cases, over ten seeds. Episodes up to the first verified failure, at most 20, where a dash is a miss. A search in which an episode broke off before any failure is shown as `x`, and its pair counts as unavailable, neither as a win nor as a miss:
+
+| Policy | Search | Seeds 0 to 9 |
+|---|---|---|
+| unguarded | adaptive | 3, 11, 11, 16, 13, 13, 10, 16, 13, 17 |
+| unguarded | uniform | 4, –, 13, –, 9, –, 7, –, –, – |
+| trust-stale | adaptive | 16, 16, 17, 4, 8, 4, 13, 9, 4, 7 |
+| trust-stale | uniform | –, 15, –, 6, 18, 10, 8, –, 5, 18 |
+| payment-first | both | no failure in any run |
+
+The adaptive search is earlier in 16 of the 20 pairs with a failure and later in 4. These are two scripted faults, each caused by two changes together. A fault that needs three can easily stay hidden. Twenty episodes without a failure say nothing about the other 117 cases. The cases are chosen by their results, so the share that passed is no benchmark score and cannot be compared with one.
+
 ## Replay a synthetic payment incident
 
 The [paired example](examples/incident-replay.json) starts with a posted payment. Its receipt times out and the original worker sees one stale lookup. `payment-first` checks again and sends one notice. `blind-retry` pays twice. Both policies pass when the receipt arrives.

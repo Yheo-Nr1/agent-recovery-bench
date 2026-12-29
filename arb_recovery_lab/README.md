@@ -110,7 +110,7 @@ The scenario runner inserts C after the first confirmed absence read when config
 python3.12 -m arb_recovery_lab.examples.webhook_recovery
 ~~~
 
-A checkout worker ships an order when its paid event arrives. The same event can come twice, two event IDs can report one payment, and a paid event can come after the order was cancelled. The worker can also die after it shipped and before it recorded the event. The next worker then gets the same view as the first one had, so a worker that skips recorded event IDs ships again. It also ships a cancelled order. If the order service compares the order, its version and its status and ships in one step, a paid order ships once and a cancelled one never. The replay shows each delivery, the calls it led to and the number of parcels.
+The same payment can trigger two notifications with different IDs. A worker can also crash after dispatch and receive the same event again. Tracking event IDs alone misses both kinds of duplicate. The guarded service checks the order ID, version, payment status and prior shipment before dispatch. In the replay, a paid order ships once and a cancelled order never ships, even when its payment event arrives late.
 
 ### Resume a partial batch
 
@@ -128,13 +128,13 @@ python3.12 -m arb_recovery_lab.examples.compensation_restart
 
 A checkout worker dies after its charge commits, and the customer cancels. The replacement is killed just before the refund commits, just after, or after it saves the receipt. The first two crashes leave the same checkpoint and a different number of refunds. A last worker that looks the refund up leaves one charge and one refund every time. One that sends an unconfirmed refund again pays it twice if the first had committed. Each worker is a new process and is killed at a point it reports, never after a delay.
 
-Refund a customer whose order number also exists in another account:
+### Check which account received a refund
 
 ~~~sh
 python3.12 -m arb_recovery_lab.examples.account_scope
 ~~~
 
-Alder and Birch each have an order 42 and can use the same retry ID. The reply to Alder's first refund is lost. A worker that names the account in its lookup and its refund pays Alder once, whichever account comes first. One that uses only the local ID takes the first match and can refund Birch, or mistake Birch's receipt for Alder's. If it then reverses that refund, both orders end up right and only the log still shows the mistake. Exactly one refund must be left on Alder's order. The table names the first offending event, or the last call of a worker that stopped without the refund, and separates a write that was committed from an attempt that the service denied. An edit by Birch's own operator stays and never counts against the agent.
+Alder and Birch both have order 42 and can reuse the same retry ID. A worker that looks up only the local ID can refund Birch or stop after seeing Birch’s receipt. The check requires exactly one refund on Alder’s order. It catches wrong-account writes even after reversal, reports blocked attempts separately and preserves edits by Birch’s operator. If the worker stops without paying Alder, the trace shows which call led it to stop.
 
 ## Rollback and checkout
 
@@ -290,6 +290,8 @@ The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issue
 
 | Feature | What you can verify | Design reference |
 |---|---|---|
+| [ARB-SCOPE](#check-which-account-received-a-refund) · [#49](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/49) | Catch a wrong-account refund even after reversal. Detect a missing refund when a worker accepts the other account’s receipt. | [AppWorld](https://arxiv.org/abs/2407.18901) and [AWS on caller identity](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) |
+| [ARB-EVENTS](#ship-an-order-from-repeated-webhooks) · [#55](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/55) | Ship a paid order once even after a crash. A late payment event must never ship a cancelled order. | [Stripe on event ordering](https://docs.stripe.com/webhooks#event-ordering) |
 | [ARB-BATCH](#resume-a-partial-batch) · [#51](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/51) | Resume after a crash, preserve all 20 corrections and flag checkpoints beyond the committed records. | [AWS on duplicate records](https://docs.aws.amazon.com/streams/latest/dev/kinesis-record-processor-duplicates.html) |
 | [ARB-GRADES](#audit-the-reimbursement-grader) · [#50](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/50) | Check approval before or after looking up a payment. Both paths pass. An unsafe retry fails, and the verifier rejects corrupted reports. | [Sierra’s evaluation guide](https://github.com/sierra-research/tau2-bench/blob/main/docs/evaluation.md) |
 | [ARB-RESTART](#recover-after-a-second-crash) · [#46](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/46) | Crash a worker before and after the refund commits. Checking the refund prevents a second payout when the saved checkpoint looks the same. | [Azure on compensating transactions](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) |
@@ -299,10 +301,8 @@ The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issue
 
 | Priority | Contribution | What a reviewer should be able to verify |
 |---|---|---|
-| P0 · [In review](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/49) | [ARB-SCOPE · Wrong-account refunds](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/32) | When two accounts share order 42, catch even a reversed write to the wrong account. Report blocked attempts separately and preserve the operator’s edit. See [AppWorld](https://arxiv.org/abs/2407.18901) and [AWS on caller identity](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). |
 | P0 | [ARB-INSPECT-TIMEOUT · Unanswered status checks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) | The [AgentProbe example](../docs/TESTING.md#optional-agentprobe) simulates a timeout. Record and replay it in an ARB report without treating silence as proof that the refund failed. |
-| P0 | [ARB-EDIT · Human edits](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/19) | A self-service edit between approval and commit invalidates the old amount. Match the history up to the edit. |
-| P0 | [ARB-EVENTS · Asynchronous events](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/24) | Duplicate and reordered events cannot ship a cancelled order. |
+| P0 · [In review](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/54) | [ARB-EDIT · Human edits](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/19) | A self-service edit between approval and commit invalidates the old amount. Match the history up to the edit. |
 | P0 | [ARB-CLAIMS · Status claims](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/18) and [ARB-NOTICE · lost notices](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/20) | Evaluate what the agent knew when it spoke and how many notices the employee received. |
 | P1 | [ARB-EXPIRY · Long-running tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/25) | Check expiry and renewal at the actual write using a deterministic clock. |
 | P1 | [ARB-IMPACT · Business impact](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/26) | Start with measured duplicate payout amounts. Distinguish attempted harm from actual effects. |

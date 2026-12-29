@@ -16,10 +16,19 @@ from .validation import require, same
 
 def parser():
     p = argparse.ArgumentParser(prog='arb', description=__doc__)
-    p.add_argument('--version', action='version', version='ARB ' + VERSIONS['implementation'])
+    p.add_argument('--version', action='version',
+                   version=f"ARB 1.0.0rc4 (report implementation {VERSIONS['implementation']})")
     sub = p.add_subparsers(dest='command', required=True)
     demo = sub.add_parser('demo', help='Compare retry and inspection after a hidden refund')
-    demo.add_argument('--json', action='store_true', help='Show the four full graded traces')
+    from . import gate
+    from arb_recovery_lab.examples import agent_pair
+    for name, module in [('gate', gate), ('agent', agent_pair)]:
+        command = sub.add_parser(name, help=module.__doc__, description=module.__doc__)
+        module.configure(command)
+        command.set_defaults(handle=module.execute, command_parser=command)
+    output = demo.add_mutually_exclusive_group()
+    output.add_argument('--lucky', action='store_true', help='Compare two one-payment outcomes')
+    output.add_argument('--json', action='store_true', help='Show the four full graded traces')
     sub.add_parser('list', help='Show workflows and policies')
     g = sub.add_parser('generate', help='Emit a deterministic evaluator manifest')
     g.add_argument('--seed', type=int, default=42)
@@ -93,11 +102,13 @@ def write_json(path, data):
 
 
 def execute(args):
+    if hasattr(args, 'handle'):
+        return args.handle(args, args.command_parser)
     cmd = args.command
     if cmd == 'demo':
-        from .demo import examples, render
+        from .demo import examples, lucky, render
         rows = examples()
-        print(canonical(rows) if args.json else render(rows))
+        print(canonical(rows) if args.json else lucky(rows) if args.lucky else render(rows))
         return 0
     if (cmd in ('providers','doctor','models','resume','replay')
         or cmd=='run' and (args.provider is not None or args.config or args.model is not None

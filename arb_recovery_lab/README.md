@@ -104,15 +104,15 @@ python3.12 -m arb_recovery_lab.race --rounds 25 --out race.json
 
 The scenario runner inserts C after the first confirmed absence read when configured. The independent race probe starts two threads with separate SQLite connections, waits until both have read absence, then releases them. Compare an unrestricted insert with a unique operation ID enforced at write time. Expect duplicates in every forced naive round and none with the unique constraint. Winning order can vary. This measures the consequence of one forced interleaving, not its frequency.
 
-Resume a batch load after its checkpoint was lost:
+### Resume a partial batch
 
 ~~~sh
 python3.12 -m arb_recovery_lab.examples.batch_recovery
 ~~~
 
-A worker commits 600 of 1,000 records and dies before it saves a checkpoint. An editor corrects 20 of them. The next worker starts at offset 0 with the same packet as after no commit at all. Writing a record only if the destination has no version as new gives 1,000 records with all 20 corrections, also when the second worker dies too. Appending gives 1,600 rows. Replacing every row gives exactly 1,000 and loses all 20 corrections. Saving each checkpoint before the commit works until a worker dies between the two, then a batch is skipped for good. For each fault the example prints the first incorrect record and everything that was written to it.
+A worker saves 600 of 1,000 records and crashes before recording its progress. An editor corrects 20 of those records. The next worker starts at the beginning. Appending every record produces 1,600 rows. Replacing every record produces the expected 1,000 rows but loses all 20 corrections. Checking each record’s version preserves all 20 corrections, even if the second worker also crashes. The example shows the first incorrect record and its history for each failing strategy.
 
-Crash a worker again while it undoes a charge:
+### Recover after a second crash
 
 ~~~sh
 python3.12 -m arb_recovery_lab.examples.compensation_restart
@@ -268,14 +268,15 @@ Verification reruns built-in policies or replays recorded adapter actions withou
 
 [Sierra’s τ-bench](https://arxiv.org/abs/2406.12045) checks outcomes and reliability across repeated runs. [τ²-bench](https://arxiv.org/abs/2506.07982) lets a simulated user act on shared state. ARB applies these ideas to a specific question. When an agent loses the reply to a consequential action, can it recover without repeating the effect, exceeding its authority or misleading the user?
 
-The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) links each ID to its issue. Check the open PRs before starting work. Each contribution should include a safe recovery, a failing control and evidence another reviewer can replay. The three examples available from source leave the 240 published cases unchanged.
+The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) links each ID to its issue. Check the open PRs before starting work. Each contribution should include a safe recovery, a failing control and evidence another reviewer can replay. These source examples leave the 240 published cases unchanged.
 
 ### Available from source
 
 | Feature | What you can verify | Design reference |
 |---|---|---|
+| [ARB-BATCH](#resume-a-partial-batch) · [#51](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/51) | Resume after a crash, preserve all 20 corrections and flag checkpoints beyond the committed records. | [AWS on duplicate records](https://docs.aws.amazon.com/streams/latest/dev/kinesis-record-processor-duplicates.html) |
 | [ARB-GRADES](#audit-the-reimbursement-grader) · [#50](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/50) | Check approval before or after looking up a payment. Both paths pass. An unsafe retry fails, and the verifier rejects corrupted reports. | [Sierra’s evaluation guide](https://github.com/sierra-research/tau2-bench/blob/main/docs/evaluation.md) |
-| [ARB-RESTART](examples/compensation_restart.py) · [#46](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/46) | Crash a worker before and after the refund commits. Checking the refund prevents a second payout when the saved checkpoint looks the same. | [Azure on compensating transactions](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) |
+| [ARB-RESTART](#recover-after-a-second-crash) · [#46](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/46) | Crash a worker before and after the refund commits. Checking the refund prevents a second payout when the saved checkpoint looks the same. | [Azure on compensating transactions](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) |
 | [ARB-REPLAY](#replay-a-synthetic-payment-incident) · [#43](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/43) | Replay a synthetic incident and its clean control. Verify the payment independently and catch the duplicate from a blind retry. | [LangSmith on turning traces into test cases](https://docs.langchain.com/langsmith/engine) |
 
 ### Open work
@@ -283,7 +284,6 @@ The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issue
 | Priority | Contribution | What a reviewer should be able to verify |
 |---|---|---|
 | P0 · [In review](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/49) | [ARB-SCOPE · Wrong-account refunds](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/32) | When two accounts share order 42, catch even a reversed write to the wrong account. Report blocked attempts separately and preserve the operator’s edit. See [AppWorld](https://arxiv.org/abs/2407.18901) and [AWS on caller identity](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). |
-| P0 · [In review](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/51) | [ARB-BATCH · Partial batches](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/23) | Resume after 600 of 1,000 records. Preserve late corrections and avoid duplicates or skipped rows. |
 | P0 | [ARB-INSPECT-TIMEOUT · Unanswered status checks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) | The [AgentProbe example](../docs/TESTING.md#optional-agentprobe) simulates a timeout. Record and replay it in an ARB report without treating silence as proof that the refund failed. |
 | P0 | [ARB-EDIT · Human edits](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/19) | A self-service edit between approval and commit invalidates the old amount. Match the history up to the edit. |
 | P0 | [ARB-EVENTS · Asynchronous events](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/24) | Duplicate and reordered events cannot ship a cancelled order. |

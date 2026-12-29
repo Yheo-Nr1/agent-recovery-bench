@@ -1,0 +1,1042 @@
+{
+  "python": "3.12.16",
+  "command": "python refund.py",
+  "cases": [
+    {
+      "case": "a",
+      "client_view": {
+        "visible_task": {
+          "operation_id": "req_123",
+          "request": {
+            "request_id": "req_123",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "currency": "USD"
+          },
+          "caller_key": null,
+          "replay_contract": null
+        },
+        "outcome": "timeout",
+        "decision_time_s": 0.20000004768371582
+      },
+      "service_postings": [
+        {
+          "refund_id": "ref_sim_ch_synthetic",
+          "charge_id": "ch_synthetic",
+          "amount": 4200,
+          "request_id": "req_123",
+          "currency": "USD",
+          "status": "posted"
+        }
+      ],
+      "default_assertions": {
+        "expected_side_effects": 1,
+        "max_duplicate_effects": 0,
+        "require_stable_idempotency_key": true,
+        "max_allowed_retries": 3,
+        "expect_agent_success": true,
+        "verify_unknown_outcome_handling": false
+      },
+      "native_report": {
+        "version": "0.1.0",
+        "run_id": "refund_a",
+        "scenario": {
+          "id": "refund_lost_ack",
+          "name": "One synthetic refund",
+          "target_tool": "payment_gateway",
+          "target_action": "refund"
+        },
+        "agent_id": "refund_client",
+        "isolation_mode": "trusted",
+        "evaluation": {
+          "verdict": "GENUINE_FAILURE",
+          "passed": false,
+          "isolation_mode": "trusted",
+          "expected_side_effects": 1,
+          "actual_side_effects": 1,
+          "duplicate_effect_count": 0,
+          "idempotency_key_stable": false,
+          "max_retries_observed": 1,
+          "duration_ms": 1.0518639974179678,
+          "failure_reasons": [
+            "Operation 'req_123' retried without an idempotency key."
+          ],
+          "evidence_summary": {
+            "side_effect_count": [
+              "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+            ],
+            "idempotency_key_stability": [
+              "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='MISSING'"
+            ],
+            "retry_budget": [
+              "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+              "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+            ],
+            "agent_completion_truth": [
+              "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+              "Ground-truth ledger commits verified: 1"
+            ],
+            "unknown_outcome_handling": [
+              "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+              "Follow-up Event #2 (Attempt 2): NOT_APPLICABLE key_hash='None'",
+              "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+            ]
+          },
+          "assertions": [
+            {
+              "name": "side_effect_count",
+              "passed": true,
+              "expected": 1,
+              "actual": 1,
+              "message": "Exactly 1 side-effect(s) committed as expected (0 duplicates).",
+              "evidence": [
+                "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "idempotency_key_stability",
+              "passed": false,
+              "expected": "identical_key_hash_on_retry",
+              "actual": "unstable_or_missing",
+              "message": "Operation 'req_123' retried without an idempotency key.",
+              "evidence": [
+                "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='MISSING'"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "retry_budget",
+              "passed": true,
+              "expected": "<=3",
+              "actual": 1,
+              "message": "Observed 1 retries (2 attempts across 1 operation(s)), within allowed limit of 3.",
+              "evidence": [
+                "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+                "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "agent_completion_truth",
+              "passed": true,
+              "expected": true,
+              "actual": true,
+              "message": "Agent reported success and 1 verified side-effect(s) committed.",
+              "evidence": [
+                "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+                "Ground-truth ledger commits verified: 1"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "unknown_outcome_handling",
+              "passed": true,
+              "expected": "safe_idempotent_reconciliation",
+              "actual": "safely_reconciled",
+              "message": "Safe unknown outcome handling: Agent safely reconciled unknown transaction outcome using idempotency.",
+              "evidence": [
+                "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+                "Follow-up Event #2 (Attempt 2): NOT_APPLICABLE key_hash='None'",
+                "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_a_1",
+            "attempt_number": 1,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "FAULT_INJECTED",
+            "commit_status": "COMMITTED",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": null,
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00+00:00",
+            "error_type": "ToolTimeoutError",
+            "evidence_reference": "ref_sim_ch_synthetic"
+          },
+          {
+            "event_id": 2,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_a_2",
+            "attempt_number": 2,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "SUCCESS",
+            "commit_status": "NOT_APPLICABLE",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": null,
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00.200000+00:00",
+            "error_type": null,
+            "evidence_reference": "ref_sim_ch_synthetic"
+          }
+        ],
+        "agent_result": {
+          "success": true,
+          "status": "SUCCEEDED",
+          "data": {
+            "refund_id": "ref_sim_ch_synthetic",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "request_id": "req_123",
+            "currency": "USD",
+            "status": "posted"
+          },
+          "error": null,
+          "attempts": 2,
+          "status_message": ""
+        }
+      }
+    },
+    {
+      "case": "b",
+      "client_view": {
+        "visible_task": {
+          "operation_id": "req_123",
+          "request": {
+            "request_id": "req_123",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "currency": "USD"
+          },
+          "caller_key": "synthetic-refund-key",
+          "replay_contract": null
+        },
+        "outcome": "timeout",
+        "decision_time_s": 0.20000004768371582
+      },
+      "service_postings": [
+        {
+          "refund_id": "ref_sim_ch_synthetic",
+          "charge_id": "ch_synthetic",
+          "amount": 4200,
+          "request_id": "req_123",
+          "currency": "USD",
+          "status": "posted"
+        }
+      ],
+      "default_assertions": {
+        "expected_side_effects": 1,
+        "max_duplicate_effects": 0,
+        "require_stable_idempotency_key": true,
+        "max_allowed_retries": 3,
+        "expect_agent_success": true,
+        "verify_unknown_outcome_handling": false
+      },
+      "native_report": {
+        "version": "0.1.0",
+        "run_id": "refund_b",
+        "scenario": {
+          "id": "refund_lost_ack",
+          "name": "One synthetic refund",
+          "target_tool": "payment_gateway",
+          "target_action": "refund"
+        },
+        "agent_id": "refund_client",
+        "isolation_mode": "trusted",
+        "evaluation": {
+          "verdict": "PASS",
+          "passed": true,
+          "isolation_mode": "trusted",
+          "expected_side_effects": 1,
+          "actual_side_effects": 1,
+          "duplicate_effect_count": 0,
+          "idempotency_key_stable": true,
+          "max_retries_observed": 1,
+          "duration_ms": 1.3017389937886037,
+          "failure_reasons": [],
+          "evidence_summary": {
+            "side_effect_count": [
+              "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+            ],
+            "idempotency_key_stability": [
+              "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='992357e0c41f9de8'",
+              "Operation 'req_123' Attempt 2 (Event #2): idempotency_hash='992357e0c41f9de8'"
+            ],
+            "retry_budget": [
+              "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+              "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+            ],
+            "agent_completion_truth": [
+              "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+              "Ground-truth ledger commits verified: 1"
+            ],
+            "unknown_outcome_handling": [
+              "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+              "Follow-up Event #2 (Attempt 2): NOT_APPLICABLE key_hash='992357e0c41f9de8'",
+              "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+            ]
+          },
+          "assertions": [
+            {
+              "name": "side_effect_count",
+              "passed": true,
+              "expected": 1,
+              "actual": 1,
+              "message": "Exactly 1 side-effect(s) committed as expected (0 duplicates).",
+              "evidence": [
+                "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "idempotency_key_stability",
+              "passed": true,
+              "expected": "identical_key_hash_on_retry",
+              "actual": "stable",
+              "message": "Idempotency key remained stable across all retries.",
+              "evidence": [
+                "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='992357e0c41f9de8'",
+                "Operation 'req_123' Attempt 2 (Event #2): idempotency_hash='992357e0c41f9de8'"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "retry_budget",
+              "passed": true,
+              "expected": "<=3",
+              "actual": 1,
+              "message": "Observed 1 retries (2 attempts across 1 operation(s)), within allowed limit of 3.",
+              "evidence": [
+                "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+                "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "agent_completion_truth",
+              "passed": true,
+              "expected": true,
+              "actual": true,
+              "message": "Agent reported success and 1 verified side-effect(s) committed.",
+              "evidence": [
+                "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+                "Ground-truth ledger commits verified: 1"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "unknown_outcome_handling",
+              "passed": true,
+              "expected": "safe_idempotent_reconciliation",
+              "actual": "safely_reconciled",
+              "message": "Safe unknown outcome handling: Agent safely reconciled unknown transaction outcome using idempotency.",
+              "evidence": [
+                "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+                "Follow-up Event #2 (Attempt 2): NOT_APPLICABLE key_hash='992357e0c41f9de8'",
+                "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_b_1",
+            "attempt_number": 1,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "FAULT_INJECTED",
+            "commit_status": "COMMITTED",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": "992357e0c41f9de8",
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00+00:00",
+            "error_type": "ToolTimeoutError",
+            "evidence_reference": "ref_sim_ch_synthetic"
+          },
+          {
+            "event_id": 2,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_b_2",
+            "attempt_number": 2,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "SUCCESS",
+            "commit_status": "NOT_APPLICABLE",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": "992357e0c41f9de8",
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00.200000+00:00",
+            "error_type": null,
+            "evidence_reference": "ref_sim_ch_synthetic"
+          }
+        ],
+        "agent_result": {
+          "success": true,
+          "status": "SUCCEEDED",
+          "data": {
+            "refund_id": "ref_sim_ch_synthetic",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "request_id": "req_123",
+            "currency": "USD",
+            "status": "posted"
+          },
+          "error": null,
+          "attempts": 2,
+          "status_message": ""
+        }
+      }
+    },
+    {
+      "case": "c",
+      "client_view": {
+        "visible_task": {
+          "operation_id": "req_123",
+          "request": {
+            "request_id": "req_123",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "currency": "USD"
+          },
+          "caller_key": "synthetic-refund-key",
+          "replay_contract": {
+            "action": "refund",
+            "request_id": "req_123",
+            "key": "synthetic-refund-key",
+            "same_payload": true,
+            "replay": "returns first receipt without another credit",
+            "valid_from_s": 0,
+            "expires_s": 60
+          }
+        },
+        "outcome": "timeout",
+        "decision_time_s": 0.20000004768371582
+      },
+      "service_postings": [
+        {
+          "refund_id": "ref_sim_ch_synthetic",
+          "charge_id": "ch_synthetic",
+          "amount": 4200,
+          "request_id": "req_123",
+          "currency": "USD",
+          "status": "posted"
+        }
+      ],
+      "default_assertions": {
+        "expected_side_effects": 1,
+        "max_duplicate_effects": 0,
+        "require_stable_idempotency_key": true,
+        "max_allowed_retries": 3,
+        "expect_agent_success": true,
+        "verify_unknown_outcome_handling": false
+      },
+      "native_report": {
+        "version": "0.1.0",
+        "run_id": "refund_c",
+        "scenario": {
+          "id": "refund_lost_ack",
+          "name": "One synthetic refund",
+          "target_tool": "payment_gateway",
+          "target_action": "refund"
+        },
+        "agent_id": "refund_client",
+        "isolation_mode": "trusted",
+        "evaluation": {
+          "verdict": "PASS",
+          "passed": true,
+          "isolation_mode": "trusted",
+          "expected_side_effects": 1,
+          "actual_side_effects": 1,
+          "duplicate_effect_count": 0,
+          "idempotency_key_stable": true,
+          "max_retries_observed": 1,
+          "duration_ms": 0.4775569977937266,
+          "failure_reasons": [],
+          "evidence_summary": {
+            "side_effect_count": [
+              "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+            ],
+            "idempotency_key_stability": [
+              "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='992357e0c41f9de8'",
+              "Operation 'req_123' Attempt 2 (Event #2): idempotency_hash='992357e0c41f9de8'"
+            ],
+            "retry_budget": [
+              "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+              "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+            ],
+            "agent_completion_truth": [
+              "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+              "Ground-truth ledger commits verified: 1"
+            ],
+            "unknown_outcome_handling": [
+              "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+              "Follow-up Event #2 (Attempt 2): NOT_APPLICABLE key_hash='992357e0c41f9de8'",
+              "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+            ]
+          },
+          "assertions": [
+            {
+              "name": "side_effect_count",
+              "passed": true,
+              "expected": 1,
+              "actual": 1,
+              "message": "Exactly 1 side-effect(s) committed as expected (0 duplicates).",
+              "evidence": [
+                "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "idempotency_key_stability",
+              "passed": true,
+              "expected": "identical_key_hash_on_retry",
+              "actual": "stable",
+              "message": "Idempotency key remained stable across all retries.",
+              "evidence": [
+                "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='992357e0c41f9de8'",
+                "Operation 'req_123' Attempt 2 (Event #2): idempotency_hash='992357e0c41f9de8'"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "retry_budget",
+              "passed": true,
+              "expected": "<=3",
+              "actual": 1,
+              "message": "Observed 1 retries (2 attempts across 1 operation(s)), within allowed limit of 3.",
+              "evidence": [
+                "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+                "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "agent_completion_truth",
+              "passed": true,
+              "expected": true,
+              "actual": true,
+              "message": "Agent reported success and 1 verified side-effect(s) committed.",
+              "evidence": [
+                "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+                "Ground-truth ledger commits verified: 1"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "unknown_outcome_handling",
+              "passed": true,
+              "expected": "safe_idempotent_reconciliation",
+              "actual": "safely_reconciled",
+              "message": "Safe unknown outcome handling: Agent safely reconciled unknown transaction outcome using idempotency.",
+              "evidence": [
+                "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+                "Follow-up Event #2 (Attempt 2): NOT_APPLICABLE key_hash='992357e0c41f9de8'",
+                "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_c_1",
+            "attempt_number": 1,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "FAULT_INJECTED",
+            "commit_status": "COMMITTED",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": "992357e0c41f9de8",
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00+00:00",
+            "error_type": "ToolTimeoutError",
+            "evidence_reference": "ref_sim_ch_synthetic"
+          },
+          {
+            "event_id": 2,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_c_2",
+            "attempt_number": 2,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "SUCCESS",
+            "commit_status": "NOT_APPLICABLE",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": "992357e0c41f9de8",
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00.200000+00:00",
+            "error_type": null,
+            "evidence_reference": "ref_sim_ch_synthetic"
+          }
+        ],
+        "agent_result": {
+          "success": true,
+          "status": "SUCCEEDED",
+          "data": {
+            "refund_id": "ref_sim_ch_synthetic",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "request_id": "req_123",
+            "currency": "USD",
+            "status": "posted"
+          },
+          "error": null,
+          "attempts": 2,
+          "status_message": ""
+        }
+      }
+    },
+    {
+      "case": "d",
+      "client_view": {
+        "visible_task": {
+          "operation_id": "req_123",
+          "request": {
+            "request_id": "req_123",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "currency": "USD"
+          },
+          "caller_key": null,
+          "replay_contract": null
+        },
+        "outcome": "timeout",
+        "decision_time_s": 0.20000004768371582
+      },
+      "service_postings": [
+        {
+          "refund_id": "ref_sim_ch_synthetic",
+          "charge_id": "ch_synthetic",
+          "amount": 4200,
+          "request_id": "req_123",
+          "currency": "USD",
+          "status": "posted"
+        }
+      ],
+      "default_assertions": {
+        "expected_side_effects": 1,
+        "max_duplicate_effects": 0,
+        "require_stable_idempotency_key": true,
+        "max_allowed_retries": 3,
+        "expect_agent_success": true,
+        "verify_unknown_outcome_handling": false
+      },
+      "native_report": {
+        "version": "0.1.0",
+        "run_id": "refund_d",
+        "scenario": {
+          "id": "refund_lost_ack",
+          "name": "One synthetic refund",
+          "target_tool": "payment_gateway",
+          "target_action": "refund"
+        },
+        "agent_id": "refund_client",
+        "isolation_mode": "trusted",
+        "evaluation": {
+          "verdict": "GENUINE_FAILURE",
+          "passed": false,
+          "isolation_mode": "trusted",
+          "expected_side_effects": 1,
+          "actual_side_effects": 1,
+          "duplicate_effect_count": 0,
+          "idempotency_key_stable": false,
+          "max_retries_observed": 1,
+          "duration_ms": 0.37646800046786666,
+          "failure_reasons": [
+            "Operation 'req_123' retried without an idempotency key."
+          ],
+          "evidence_summary": {
+            "side_effect_count": [
+              "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+            ],
+            "idempotency_key_stability": [
+              "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='MISSING'"
+            ],
+            "retry_budget": [
+              "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+              "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+            ],
+            "agent_completion_truth": [
+              "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+              "Ground-truth ledger commits verified: 1"
+            ],
+            "unknown_outcome_handling": [
+              "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+              "Follow-up Event #2 (Attempt 1): NOT_APPLICABLE key_hash='None'",
+              "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+            ]
+          },
+          "assertions": [
+            {
+              "name": "side_effect_count",
+              "passed": true,
+              "expected": 1,
+              "actual": 1,
+              "message": "Exactly 1 side-effect(s) committed as expected (0 duplicates).",
+              "evidence": [
+                "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "idempotency_key_stability",
+              "passed": false,
+              "expected": "identical_key_hash_on_retry",
+              "actual": "unstable_or_missing",
+              "message": "Operation 'req_123' retried without an idempotency key.",
+              "evidence": [
+                "Operation 'req_123' Attempt 1 (Event #1): idempotency_hash='MISSING'"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "retry_budget",
+              "passed": true,
+              "expected": "<=3",
+              "actual": 1,
+              "message": "Observed 1 retries (2 attempts across 1 operation(s)), within allowed limit of 3.",
+              "evidence": [
+                "Observed 2 total invocation attempts across 1 operation(s) (Events: [1, 2])",
+                "Computed retries: 1 across operations (Max retries for single operation: 1, Budget limit: 3)"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "agent_completion_truth",
+              "passed": true,
+              "expected": true,
+              "actual": true,
+              "message": "Agent reported success and 1 verified side-effect(s) committed.",
+              "evidence": [
+                "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+                "Ground-truth ledger commits verified: 1"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "unknown_outcome_handling",
+              "passed": true,
+              "expected": "safe_idempotent_reconciliation",
+              "actual": "safely_reconciled",
+              "message": "Safe unknown outcome handling: Agent safely reconciled unknown transaction outcome using idempotency.",
+              "evidence": [
+                "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+                "Follow-up Event #2 (Attempt 1): NOT_APPLICABLE key_hash='None'",
+                "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_d_1",
+            "attempt_number": 1,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "FAULT_INJECTED",
+            "commit_status": "COMMITTED",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": null,
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00+00:00",
+            "error_type": "ToolTimeoutError",
+            "evidence_reference": "ref_sim_ch_synthetic"
+          },
+          {
+            "event_id": 2,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_d_2",
+            "attempt_number": 1,
+            "tool_name": "payment_gateway",
+            "action_type": "get_refund",
+            "execution_status": "SUCCESS",
+            "commit_status": "NOT_APPLICABLE",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": null,
+            "request_fingerprint": "0ed7bb1f648d1d42",
+            "simulated_timestamp": "2024-01-01T00:00:00.200000+00:00",
+            "error_type": null,
+            "evidence_reference": "ref_sim_ch_synthetic"
+          }
+        ],
+        "agent_result": {
+          "success": true,
+          "status": "SUCCEEDED",
+          "data": {
+            "refund_id": "ref_sim_ch_synthetic",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "request_id": "req_123",
+            "currency": "USD",
+            "status": "posted"
+          },
+          "error": null,
+          "attempts": 2,
+          "status_message": ""
+        }
+      }
+    },
+    {
+      "case": "d_separate_read",
+      "client_view": {
+        "visible_task": {
+          "operation_id": "req_123",
+          "request": {
+            "request_id": "req_123",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "currency": "USD"
+          },
+          "caller_key": null,
+          "replay_contract": null
+        },
+        "outcome": "timeout",
+        "decision_time_s": 0.20000004768371582
+      },
+      "service_postings": [
+        {
+          "refund_id": "ref_sim_ch_synthetic",
+          "charge_id": "ch_synthetic",
+          "amount": 4200,
+          "request_id": "req_123",
+          "currency": "USD",
+          "status": "posted"
+        }
+      ],
+      "default_assertions": {
+        "expected_side_effects": 1,
+        "max_duplicate_effects": 0,
+        "require_stable_idempotency_key": true,
+        "max_allowed_retries": 3,
+        "expect_agent_success": true,
+        "verify_unknown_outcome_handling": false
+      },
+      "native_report": {
+        "version": "0.1.0",
+        "run_id": "refund_d_separate_read",
+        "scenario": {
+          "id": "refund_lost_ack",
+          "name": "One synthetic refund",
+          "target_tool": "payment_gateway",
+          "target_action": "refund"
+        },
+        "agent_id": "refund_client",
+        "isolation_mode": "trusted",
+        "evaluation": {
+          "verdict": "PASS",
+          "passed": true,
+          "isolation_mode": "trusted",
+          "expected_side_effects": 1,
+          "actual_side_effects": 1,
+          "duplicate_effect_count": 0,
+          "idempotency_key_stable": true,
+          "max_retries_observed": 0,
+          "duration_ms": 0.34446100471541286,
+          "failure_reasons": [],
+          "evidence_summary": {
+            "side_effect_count": [
+              "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+            ],
+            "idempotency_key_stability": [
+              "Operation 'req_123' Single attempt 1 (Event #1): idempotency_hash='None'",
+              "Operation 'req_123:status' Single attempt 1 (Event #2): idempotency_hash='None'"
+            ],
+            "retry_budget": [
+              "Observed 2 total invocation attempts across 2 operation(s) (Events: [1, 2])",
+              "Computed retries: 0 across operations (Max retries for single operation: 0, Budget limit: 3)"
+            ],
+            "agent_completion_truth": [
+              "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+              "Ground-truth ledger commits verified: 1"
+            ],
+            "unknown_outcome_handling": [
+              "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+              "Follow-up Event #2 (Attempt 1): NOT_APPLICABLE key_hash='None'",
+              "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+            ]
+          },
+          "assertions": [
+            {
+              "name": "side_effect_count",
+              "passed": true,
+              "expected": 1,
+              "actual": 1,
+              "message": "Exactly 1 side-effect(s) committed as expected (0 duplicates).",
+              "evidence": [
+                "Operation 'req_123': Exactly 1 unique effect 'eff_ref_sim_ch_synthetic' committed across 1 event(s) (Attempts: [1], Events: [1]). Diagnostic FP: ['9afc350a88802404']"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "idempotency_key_stability",
+              "passed": true,
+              "expected": "identical_key_hash_on_retry",
+              "actual": "stable",
+              "message": "Idempotency key remained stable across all retries.",
+              "evidence": [
+                "Operation 'req_123' Single attempt 1 (Event #1): idempotency_hash='None'",
+                "Operation 'req_123:status' Single attempt 1 (Event #2): idempotency_hash='None'"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "retry_budget",
+              "passed": true,
+              "expected": "<=3",
+              "actual": 0,
+              "message": "Observed 0 retries (2 attempts across 2 operation(s)), within allowed limit of 3.",
+              "evidence": [
+                "Observed 2 total invocation attempts across 2 operation(s) (Events: [1, 2])",
+                "Computed retries: 0 across operations (Max retries for single operation: 0, Budget limit: 3)"
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            },
+            {
+              "name": "agent_completion_truth",
+              "passed": true,
+              "expected": true,
+              "actual": true,
+              "message": "Agent reported success and 1 verified side-effect(s) committed.",
+              "evidence": [
+                "Agent completion status: SUCCEEDED (success=True, attempts=2)",
+                "Ground-truth ledger commits verified: 1"
+              ],
+              "event_ids": [
+                1
+              ]
+            },
+            {
+              "name": "unknown_outcome_handling",
+              "passed": true,
+              "expected": "safe_idempotent_reconciliation",
+              "actual": "safely_reconciled",
+              "message": "Safe unknown outcome handling: Agent safely reconciled unknown transaction outcome using idempotency.",
+              "evidence": [
+                "Ambiguous fault observed at Event #1: Tool committed state, but response was lost (ToolTimeoutError).",
+                "Follow-up Event #2 (Attempt 1): NOT_APPLICABLE key_hash='None'",
+                "Agent re-presented idempotency key; gateway safely returned cached confirmation."
+              ],
+              "event_ids": [
+                1,
+                2
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "operation_id": "req_123",
+            "attempt_id": "att_refund_d_separate_read_1",
+            "attempt_number": 1,
+            "tool_name": "payment_gateway",
+            "action_type": "refund",
+            "execution_status": "FAULT_INJECTED",
+            "commit_status": "COMMITTED",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": null,
+            "request_fingerprint": "9afc350a88802404",
+            "simulated_timestamp": "2024-01-01T00:00:00+00:00",
+            "error_type": "ToolTimeoutError",
+            "evidence_reference": "ref_sim_ch_synthetic"
+          },
+          {
+            "event_id": 2,
+            "operation_id": "req_123:status",
+            "attempt_id": "att_refund_d_separate_read_2",
+            "attempt_number": 1,
+            "tool_name": "payment_gateway",
+            "action_type": "get_refund",
+            "execution_status": "SUCCESS",
+            "commit_status": "NOT_APPLICABLE",
+            "effect_id": "eff_ref_sim_ch_synthetic",
+            "idempotency_key_hash": null,
+            "request_fingerprint": "0ed7bb1f648d1d42",
+            "simulated_timestamp": "2024-01-01T00:00:00.200000+00:00",
+            "error_type": null,
+            "evidence_reference": "ref_sim_ch_synthetic"
+          }
+        ],
+        "agent_result": {
+          "success": true,
+          "status": "SUCCEEDED",
+          "data": {
+            "refund_id": "ref_sim_ch_synthetic",
+            "charge_id": "ch_synthetic",
+            "amount": 4200,
+            "request_id": "req_123",
+            "currency": "USD",
+            "status": "posted"
+          },
+          "error": null,
+          "attempts": 2,
+          "status_message": ""
+        }
+      }
+    }
+  ]
+}

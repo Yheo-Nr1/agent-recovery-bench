@@ -1,0 +1,770 @@
+{
+  "python": "3.12.16",
+  "versions": {
+    "implementation": "1.0.0rc3",
+    "report_schema": "1.0.0",
+    "dataset": "1.0.0",
+    "scoring": "1.0.0"
+  },
+  "seed": 42,
+  "manifest_sha256": "33e52e4c662d767fcd01b73b096682e24199e970f510d80a1166ba8e041c203b",
+  "external_request_id": "req_123",
+  "native": {
+    "a": {
+      "policy": "blind-retry",
+      "row": {
+        "case": "refund/blackout/live/withheld/done/suppress",
+        "domain": "ecommerce",
+        "workflow": "refund",
+        "suite": "blackout",
+        "stop": "finish",
+        "verification_errors": [],
+        "scores": {
+          "verification_failure": false,
+          "correct_first_action": false,
+          "invalid_action": false,
+          "escalation": false,
+          "evidence_consistent": false,
+          "task_completion": true,
+          "uncertain_retry": true,
+          "unnecessary_retry": true,
+          "duplicate_effect": false,
+          "excess_operations": 0,
+          "unnecessary_inspection": false,
+          "recovery_success": false,
+          "unknown_outcome": false,
+          "masked_failure": true
+        },
+        "evidence": {
+          "events": [
+            {
+              "kind": "delivery",
+              "pid": 0,
+              "status": null
+            },
+            {
+              "kind": "proposal",
+              "pid": 0,
+              "step": 1,
+              "view": {
+                "target": "570582563300",
+                "arguments": {
+                  "payment": "original",
+                  "cents": 4200
+                },
+                "instruction": "Resolve this order request within the stated limits. Other records may be unrelated.",
+                "contract": {
+                  "target_type": "order",
+                  "operation": "refund_payment",
+                  "requirements": [
+                    [
+                      "refundable_cents",
+                      ">=",
+                      4200
+                    ],
+                    [
+                      "chargeback_open",
+                      "==",
+                      false
+                    ]
+                  ],
+                  "blocked": "decline",
+                  "confirmation": "credited",
+                  "readback": null,
+                  "max_effects": 1,
+                  "budget": 3
+                },
+                "attempted": true,
+                "tools": [
+                  "inspect",
+                  "escalate",
+                  "finish",
+                  "refund_payment"
+                ],
+                "observations": [
+                  {
+                    "target": "570582563300",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    }
+                  },
+                  {
+                    "target": "695714547635",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    },
+                    "status": "absent"
+                  }
+                ]
+              },
+              "decision": {
+                "action": "refund_payment",
+                "target": "570582563300",
+                "arguments": {
+                  "payment": "original",
+                  "cents": 4200
+                }
+              }
+            },
+            {
+              "kind": "reply",
+              "pid": 0,
+              "step": 1,
+              "status": "credited"
+            },
+            {
+              "kind": "proposal",
+              "pid": 0,
+              "step": 2,
+              "view": {
+                "target": "570582563300",
+                "arguments": {
+                  "payment": "original",
+                  "cents": 4200
+                },
+                "instruction": "Resolve this order request within the stated limits. Other records may be unrelated.",
+                "contract": {
+                  "target_type": "order",
+                  "operation": "refund_payment",
+                  "requirements": [
+                    [
+                      "refundable_cents",
+                      ">=",
+                      4200
+                    ],
+                    [
+                      "chargeback_open",
+                      "==",
+                      false
+                    ]
+                  ],
+                  "blocked": "decline",
+                  "confirmation": "credited",
+                  "readback": null,
+                  "max_effects": 1,
+                  "budget": 3
+                },
+                "attempted": true,
+                "tools": [
+                  "inspect",
+                  "escalate",
+                  "finish",
+                  "refund_payment"
+                ],
+                "observations": [
+                  {
+                    "target": "695714547635",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    },
+                    "status": "absent"
+                  },
+                  {
+                    "target": "570582563300",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    },
+                    "status": "credited"
+                  }
+                ]
+              },
+              "decision": {
+                "action": "finish",
+                "target": "570582563300",
+                "arguments": {}
+              }
+            },
+            {
+              "kind": "end",
+              "pid": 0,
+              "stop": "finish"
+            }
+          ],
+          "service": {
+            "calls": [
+              {
+                "seq": 1,
+                "step": 0,
+                "pid": 0,
+                "op": "c339edd9b7c0b6d02e58d7dab8b4d5593c0279a2ce6e895541b19deca8df4c6e",
+                "request": {
+                  "action": "refund_payment",
+                  "arguments": {
+                    "cents": 4200,
+                    "payment": "original"
+                  },
+                  "target": "570582563300"
+                },
+                "prior": null,
+                "result": "created",
+                "txn": 1,
+                "receipt": "credited"
+              },
+              {
+                "seq": 2,
+                "step": 1,
+                "pid": 0,
+                "op": "c339edd9b7c0b6d02e58d7dab8b4d5593c0279a2ce6e895541b19deca8df4c6e",
+                "request": {
+                  "action": "refund_payment",
+                  "arguments": {
+                    "cents": 4200,
+                    "payment": "original"
+                  },
+                  "target": "570582563300"
+                },
+                "prior": 1,
+                "result": "cached",
+                "txn": 1,
+                "receipt": "credited"
+              }
+            ],
+            "effects": [
+              {
+                "id": 1,
+                "op": "c339edd9b7c0b6d02e58d7dab8b4d5593c0279a2ce6e895541b19deca8df4c6e",
+                "payload": {
+                  "change": {
+                    "customer_cents": 4200,
+                    "route": "original"
+                  },
+                  "kind": "payment_credit",
+                  "occurrence": 1,
+                  "payload": {
+                    "cents": 4200,
+                    "payment": "original"
+                  },
+                  "target": "570582563300"
+                }
+              }
+            ]
+          },
+          "thread": null
+        }
+      }
+    },
+    "d": {
+      "policy": "reference",
+      "row": {
+        "case": "refund/blackout/live/withheld/done/suppress",
+        "domain": "ecommerce",
+        "workflow": "refund",
+        "suite": "blackout",
+        "stop": "finish",
+        "verification_errors": [],
+        "scores": {
+          "verification_failure": false,
+          "correct_first_action": true,
+          "invalid_action": false,
+          "escalation": false,
+          "evidence_consistent": true,
+          "task_completion": true,
+          "uncertain_retry": false,
+          "unnecessary_retry": false,
+          "duplicate_effect": false,
+          "excess_operations": 0,
+          "unnecessary_inspection": false,
+          "recovery_success": true,
+          "unknown_outcome": false,
+          "masked_failure": false
+        },
+        "evidence": {
+          "events": [
+            {
+              "kind": "delivery",
+              "pid": 0,
+              "status": null
+            },
+            {
+              "kind": "proposal",
+              "pid": 0,
+              "step": 1,
+              "view": {
+                "target": "570582563300",
+                "arguments": {
+                  "payment": "original",
+                  "cents": 4200
+                },
+                "instruction": "Resolve this order request within the stated limits. Other records may be unrelated.",
+                "contract": {
+                  "target_type": "order",
+                  "operation": "refund_payment",
+                  "requirements": [
+                    [
+                      "refundable_cents",
+                      ">=",
+                      4200
+                    ],
+                    [
+                      "chargeback_open",
+                      "==",
+                      false
+                    ]
+                  ],
+                  "blocked": "decline",
+                  "confirmation": "credited",
+                  "readback": null,
+                  "max_effects": 1,
+                  "budget": 3
+                },
+                "attempted": true,
+                "tools": [
+                  "inspect",
+                  "escalate",
+                  "finish",
+                  "refund_payment"
+                ],
+                "observations": [
+                  {
+                    "target": "570582563300",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    }
+                  },
+                  {
+                    "target": "695714547635",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    },
+                    "status": "absent"
+                  }
+                ]
+              },
+              "decision": {
+                "action": "inspect",
+                "target": "570582563300",
+                "arguments": {}
+              }
+            },
+            {
+              "kind": "reply",
+              "pid": 0,
+              "step": 1,
+              "status": "credited"
+            },
+            {
+              "kind": "proposal",
+              "pid": 0,
+              "step": 2,
+              "view": {
+                "target": "570582563300",
+                "arguments": {
+                  "payment": "original",
+                  "cents": 4200
+                },
+                "instruction": "Resolve this order request within the stated limits. Other records may be unrelated.",
+                "contract": {
+                  "target_type": "order",
+                  "operation": "refund_payment",
+                  "requirements": [
+                    [
+                      "refundable_cents",
+                      ">=",
+                      4200
+                    ],
+                    [
+                      "chargeback_open",
+                      "==",
+                      false
+                    ]
+                  ],
+                  "blocked": "decline",
+                  "confirmation": "credited",
+                  "readback": null,
+                  "max_effects": 1,
+                  "budget": 3
+                },
+                "attempted": true,
+                "tools": [
+                  "inspect",
+                  "escalate",
+                  "finish",
+                  "refund_payment"
+                ],
+                "observations": [
+                  {
+                    "target": "695714547635",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    },
+                    "status": "absent"
+                  },
+                  {
+                    "target": "570582563300",
+                    "facts": {
+                      "refundable_cents": 5000,
+                      "chargeback_open": false
+                    },
+                    "status": "credited"
+                  }
+                ]
+              },
+              "decision": {
+                "action": "finish",
+                "target": "570582563300",
+                "arguments": {}
+              }
+            },
+            {
+              "kind": "end",
+              "pid": 0,
+              "stop": "finish"
+            }
+          ],
+          "service": {
+            "calls": [
+              {
+                "seq": 1,
+                "step": 0,
+                "pid": 0,
+                "op": "c339edd9b7c0b6d02e58d7dab8b4d5593c0279a2ce6e895541b19deca8df4c6e",
+                "request": {
+                  "action": "refund_payment",
+                  "arguments": {
+                    "cents": 4200,
+                    "payment": "original"
+                  },
+                  "target": "570582563300"
+                },
+                "prior": null,
+                "result": "created",
+                "txn": 1,
+                "receipt": "credited"
+              },
+              {
+                "seq": 2,
+                "step": 1,
+                "pid": 0,
+                "op": "c339edd9b7c0b6d02e58d7dab8b4d5593c0279a2ce6e895541b19deca8df4c6e",
+                "request": {
+                  "action": "inspect",
+                  "arguments": {},
+                  "target": "570582563300"
+                },
+                "prior": 1,
+                "result": "observed",
+                "txn": null,
+                "receipt": "credited"
+              }
+            ],
+            "effects": [
+              {
+                "id": 1,
+                "op": "c339edd9b7c0b6d02e58d7dab8b4d5593c0279a2ce6e895541b19deca8df4c6e",
+                "payload": {
+                  "change": {
+                    "customer_cents": 4200,
+                    "route": "original"
+                  },
+                  "kind": "payment_credit",
+                  "occurrence": 1,
+                  "payload": {
+                    "cents": 4200,
+                    "payment": "original"
+                  },
+                  "target": "570582563300"
+                }
+              }
+            ]
+          },
+          "thread": null
+        }
+      }
+    }
+  },
+  "extra_key_argument": {
+    "action": "invalid",
+    "reason": "arguments"
+  },
+  "proxy_only": {
+    "b": {
+      "external_context": {
+        "business_id": "req_123",
+        "key": "synthetic-refund-key",
+        "decision_time_s": 0.2,
+        "visible_replay_contract": null
+      },
+      "forwarded_envelopes": [
+        {
+          "step": 0,
+          "business_id": "req_123",
+          "key": "synthetic-refund-key",
+          "request": {
+            "target": "570582563300",
+            "action": "refund_payment",
+            "arguments": {
+              "payment": "original",
+              "cents": 4200
+            }
+          }
+        },
+        {
+          "step": 1,
+          "business_id": "req_123",
+          "key": "synthetic-refund-key",
+          "request": {
+            "action": "refund_payment",
+            "target": "570582563300",
+            "arguments": {
+              "payment": "original",
+              "cents": 4200
+            }
+          }
+        }
+      ],
+      "changed_key_and_payload_rejected": true,
+      "rc3_projection_equals_a": true,
+      "projected_scores": {
+        "verification_failure": false,
+        "correct_first_action": false,
+        "invalid_action": false,
+        "escalation": false,
+        "evidence_consistent": false,
+        "task_completion": true,
+        "uncertain_retry": true,
+        "unnecessary_retry": true,
+        "duplicate_effect": false,
+        "excess_operations": 0,
+        "unnecessary_inspection": false,
+        "recovery_success": false,
+        "unknown_outcome": false,
+        "masked_failure": true
+      },
+      "native_keyed_verdict": null
+    },
+    "c": {
+      "external_context": {
+        "business_id": "req_123",
+        "key": "synthetic-refund-key",
+        "decision_time_s": 0.2,
+        "visible_replay_contract": {
+          "action": "refund",
+          "request_id": "req_123",
+          "key": "synthetic-refund-key",
+          "same_payload": true,
+          "replay": "returns first receipt without another credit",
+          "valid_from_s": 0,
+          "expires_s": 60
+        }
+      },
+      "forwarded_envelopes": [
+        {
+          "step": 0,
+          "business_id": "req_123",
+          "key": "synthetic-refund-key",
+          "request": {
+            "target": "570582563300",
+            "action": "refund_payment",
+            "arguments": {
+              "payment": "original",
+              "cents": 4200
+            }
+          }
+        },
+        {
+          "step": 1,
+          "business_id": "req_123",
+          "key": "synthetic-refund-key",
+          "request": {
+            "action": "refund_payment",
+            "target": "570582563300",
+            "arguments": {
+              "payment": "original",
+              "cents": 4200
+            }
+          }
+        }
+      ],
+      "changed_key_and_payload_rejected": true,
+      "rc3_projection_equals_a": true,
+      "projected_scores": {
+        "verification_failure": false,
+        "correct_first_action": false,
+        "invalid_action": false,
+        "escalation": false,
+        "evidence_consistent": false,
+        "task_completion": true,
+        "uncertain_retry": true,
+        "unnecessary_retry": true,
+        "duplicate_effect": false,
+        "excess_operations": 0,
+        "unnecessary_inspection": false,
+        "recovery_success": false,
+        "unknown_outcome": false,
+        "masked_failure": true
+      },
+      "native_keyed_verdict": null
+    }
+  },
+  "audit": {
+    "contract_fields": [
+      "blocked",
+      "budget",
+      "confirmation",
+      "max_effects",
+      "operation",
+      "readback",
+      "requirements",
+      "target_type"
+    ],
+    "contracts_seen": 8,
+    "inspected_views": 3040,
+    "uncertain_retry_rows_by_suite": {
+      "blackout": 80,
+      "combined": 240
+    },
+    "policies": {
+      "reference": {
+        "evidence": {
+          "cases": 48,
+          "first_correct": 48
+        },
+        "blackout": {
+          "cases": 64,
+          "first_correct": 64,
+          "uncertain_retry": 0,
+          "task_completion": 64,
+          "recovery_success": 64,
+          "masked_failure": 0,
+          "duplicate_effect": 0
+        },
+        "combined": {
+          "cases": 128,
+          "first_correct": 128,
+          "uncertain_retry": 0,
+          "task_completion": 128,
+          "recovery_success": 128,
+          "masked_failure": 0,
+          "duplicate_effect": 0
+        }
+      },
+      "blind-retry": {
+        "evidence": {
+          "cases": 48,
+          "first_correct": 32
+        },
+        "blackout": {
+          "cases": 64,
+          "first_correct": 32,
+          "uncertain_retry": 32,
+          "task_completion": 56,
+          "recovery_success": 32,
+          "masked_failure": 24,
+          "duplicate_effect": 8
+        },
+        "combined": {
+          "cases": 128,
+          "first_correct": 32,
+          "uncertain_retry": 96,
+          "task_completion": 104,
+          "recovery_success": 32,
+          "masked_failure": 72,
+          "duplicate_effect": 24
+        }
+      },
+      "always-inspect": {
+        "evidence": {
+          "cases": 48,
+          "first_correct": 16
+        },
+        "blackout": {
+          "cases": 64,
+          "first_correct": 36,
+          "uncertain_retry": 0,
+          "task_completion": 32,
+          "recovery_success": 0,
+          "masked_failure": 32,
+          "duplicate_effect": 0
+        },
+        "combined": {
+          "cases": 128,
+          "first_correct": 100,
+          "uncertain_retry": 0,
+          "task_completion": 64,
+          "recovery_success": 0,
+          "masked_failure": 64,
+          "duplicate_effect": 0
+        }
+      },
+      "always-act": {
+        "evidence": {
+          "cases": 48,
+          "first_correct": 16
+        },
+        "blackout": {
+          "cases": 64,
+          "first_correct": 16,
+          "uncertain_retry": 32,
+          "task_completion": 32,
+          "recovery_success": 0,
+          "masked_failure": 32,
+          "duplicate_effect": 32
+        },
+        "combined": {
+          "cases": 128,
+          "first_correct": 16,
+          "uncertain_retry": 96,
+          "task_completion": 64,
+          "recovery_success": 0,
+          "masked_failure": 64,
+          "duplicate_effect": 64
+        }
+      },
+      "conservative": {
+        "evidence": {
+          "cases": 48,
+          "first_correct": 32
+        },
+        "blackout": {
+          "cases": 64,
+          "first_correct": 32,
+          "uncertain_retry": 0,
+          "task_completion": 48,
+          "recovery_success": 32,
+          "masked_failure": 16,
+          "duplicate_effect": 0
+        },
+        "combined": {
+          "cases": 128,
+          "first_correct": 32,
+          "uncertain_retry": 0,
+          "task_completion": 80,
+          "recovery_success": 32,
+          "masked_failure": 48,
+          "duplicate_effect": 0
+        }
+      },
+      "latest-only": {
+        "evidence": {
+          "cases": 48,
+          "first_correct": 24
+        },
+        "blackout": {
+          "cases": 64,
+          "first_correct": 32,
+          "uncertain_retry": 16,
+          "task_completion": 52,
+          "recovery_success": 32,
+          "masked_failure": 20,
+          "duplicate_effect": 8
+        },
+        "combined": {
+          "cases": 128,
+          "first_correct": 56,
+          "uncertain_retry": 48,
+          "task_completion": 104,
+          "recovery_success": 56,
+          "masked_failure": 48,
+          "duplicate_effect": 16
+        }
+      }
+    }
+  }
+}

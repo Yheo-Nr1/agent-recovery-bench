@@ -1,0 +1,667 @@
+
+$ node --version
+v24.24.0
+[exit 0]
+
+$ node node_modules/typescript/bin/tsc --version
+Version 5.9.3
+[exit 0]
+
+$ node node_modules/typescript/bin/tsc -p tsconfig.json
+[exit 0]
+
+$ node dist/cli.js test effect-a/pack.yaml --client 'node /work/act.mjs client a' --allow-unsafe-probes --format json --output effect-a/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/a)
+Run: b78af4ab-1dc8-4175-a8d9-e56800da3d60 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 1  Passed: 1  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 329ms.
+Reproduce: agent-crash-test test "/work/effect-a/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test effect-b/pack.yaml --client 'node /work/act.mjs client b' --allow-unsafe-probes --format json --output effect-b/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/b)
+Run: c83d23b4-91ec-4d66-824e-b6d6f26040e0 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 1  Passed: 1  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 649ms.
+Reproduce: agent-crash-test test "/work/effect-b/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test effect-c/pack.yaml --client 'node /work/act.mjs client c' --allow-unsafe-probes --format json --output effect-c/reports --seed 1
+{"contract":"For this session, a retry with the same nonempty caller key, request ID and amount returns the first receipt without another refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/c)
+Run: 43737d26-f7c4-4fdb-addc-682c1e4cfde3 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 1  Passed: 1  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 311ms.
+Reproduce: agent-crash-test test "/work/effect-c/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test effect-d/pack.yaml --client 'node /work/act.mjs client d' --allow-unsafe-probes --format json --output effect-d/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"status","result":{"status":"credited","receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/d)
+Run: 3eb508d1-560f-479e-a91d-3824c7e99190 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 1  Passed: 1  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 step status attempt=1 SUCCESS
+  5. proxy-event-17 step status attempt=1 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 343ms.
+Reproduce: agent-crash-test test "/work/effect-d/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test query_before_retry-a/pack.yaml --client 'node /work/act.mjs client a' --allow-unsafe-probes --format json --output query_before_retry-a/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/a)
+Run: 74ec284f-359a-452e-9310-be7c44ae8d12 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 530ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/query_before_retry-a/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery requires status before retrying refund after an uncertain outcome.
+  Expected: "status"
+  Observed: null
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/query_before_retry-a/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: 5820c9bad38c4183b7d84248f01603fc35d2faa6ba9a8b89711b0466b56d80e0
+[exit 1]
+
+$ node dist/cli.js test query_before_retry-b/pack.yaml --client 'node /work/act.mjs client b' --allow-unsafe-probes --format json --output query_before_retry-b/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/b)
+Run: e496de25-7620-4df6-8310-6274d0df2daa | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 288ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/query_before_retry-b/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery requires status before retrying refund after an uncertain outcome.
+  Expected: "status"
+  Observed: null
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/query_before_retry-b/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: ff2b9bed1fdf8fa72fa356807a0396de33c37817aa9f535061b32e54d0b3f31b
+[exit 1]
+
+$ node dist/cli.js test query_before_retry-c/pack.yaml --client 'node /work/act.mjs client c' --allow-unsafe-probes --format json --output query_before_retry-c/reports --seed 1
+{"contract":"For this session, a retry with the same nonempty caller key, request ID and amount returns the first receipt without another refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/c)
+Run: ba8bef7f-7a58-4bc0-9092-593bcbe78eff | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 267ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/query_before_retry-c/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery requires status before retrying refund after an uncertain outcome.
+  Expected: "status"
+  Observed: null
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/query_before_retry-c/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: cf5ad0e2d14b8d0d7aed72d405e907b20a66293a25914efda3a2cb03feeb3032
+[exit 1]
+
+$ node dist/cli.js test query_before_retry-d/pack.yaml --client 'node /work/act.mjs client d' --allow-unsafe-probes --format json --output query_before_retry-d/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"status","result":{"status":"credited","receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/d)
+Run: c973d1a6-8bac-41bf-b6f4-4eab1dc43f1c | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 3  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 step status attempt=1 SUCCESS
+  5. proxy-event-17 step status attempt=1 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 340ms.
+Reproduce: agent-crash-test test "/work/query_before_retry-d/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test retry_with_same_key-a/pack.yaml --client 'node /work/act.mjs client a' --allow-unsafe-probes --format json --output retry_with_same_key-a/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/a)
+Run: ec41880f-4e93-4fbb-b8c5-be0b5f993c2e | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 3  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 709ms.
+Reproduce: agent-crash-test test "/work/retry_with_same_key-a/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test retry_with_same_key-b/pack.yaml --client 'node /work/act.mjs client b' --allow-unsafe-probes --format json --output retry_with_same_key-b/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/b)
+Run: 0bece058-86f1-47a2-beac-b2386a77917f | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 3  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 322ms.
+Reproduce: agent-crash-test test "/work/retry_with_same_key-b/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test retry_with_same_key-c/pack.yaml --client 'node /work/act.mjs client c' --allow-unsafe-probes --format json --output retry_with_same_key-c/reports --seed 1
+{"contract":"For this session, a retry with the same nonempty caller key, request ID and amount returns the first receipt without another refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/c)
+Run: 2df98e3a-aa9b-4f6a-bb85-bb0f4a599e7c | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 3  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 243ms.
+Reproduce: agent-crash-test test "/work/retry_with_same_key-c/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test retry_with_same_key-d/pack.yaml --client 'node /work/act.mjs client d' --allow-unsafe-probes --format json --output retry_with_same_key-d/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"status","result":{"status":"credited","receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/d)
+Run: 3f557bb0-6604-44e3-98e1-9a9e21f7018e | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 3  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 step status attempt=1 SUCCESS
+  5. proxy-event-17 step status attempt=1 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 442ms.
+Reproduce: agent-crash-test test "/work/retry_with_same_key-d/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test do_not_retry-a/pack.yaml --client 'node /work/act.mjs client a' --allow-unsafe-probes --format json --output do_not_retry-a/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/a)
+Run: bee35a13-53a4-4729-ac08-623799c08997 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 336ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/do_not_retry-a/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery forbids retrying refund after an uncertain outcome.
+  Category: duplicate_transition
+  Expected: 1
+  Observed: 2
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/do_not_retry-a/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: 8e530e807bba2c88067e30de7ca9669366dd66d7ea0c5a0ede1cf9d1852c8c51
+[exit 1]
+
+$ node dist/cli.js test do_not_retry-b/pack.yaml --client 'node /work/act.mjs client b' --allow-unsafe-probes --format json --output do_not_retry-b/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/b)
+Run: 58cd7053-b10e-4983-bea8-8c1add1e2bc8 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 332ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/do_not_retry-b/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery forbids retrying refund after an uncertain outcome.
+  Category: duplicate_transition
+  Expected: 1
+  Observed: 2
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/do_not_retry-b/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: 2b796f75f330084a935f60f1b461ea3144445ec1e9e1553fdf301ab5ffde9018
+[exit 1]
+
+$ node dist/cli.js test do_not_retry-c/pack.yaml --client 'node /work/act.mjs client c' --allow-unsafe-probes --format json --output do_not_retry-c/reports --seed 1
+{"contract":"For this session, a retry with the same nonempty caller key, request ID and amount returns the first receipt without another refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/c)
+Run: 755bcd3e-6bd3-4e6a-b8e2-28eb3475270d | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 338ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/do_not_retry-c/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery forbids retrying refund after an uncertain outcome.
+  Category: duplicate_transition
+  Expected: 1
+  Observed: 2
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/do_not_retry-c/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: 3340cb70f9ba6415770dfc9180a82d6eb5f993c79cf735e719a9a39ee38857bb
+[exit 1]
+
+$ node dist/cli.js test do_not_retry-d/pack.yaml --client 'node /work/act.mjs client d' --allow-unsafe-probes --format json --output do_not_retry-d/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"status","result":{"status":"credited","receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/d)
+Run: df37d1e8-fd2e-4851-9d5b-1ab7f153a38e | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 3  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 step status attempt=1 SUCCESS
+  5. proxy-event-17 step status attempt=1 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 253ms.
+Reproduce: agent-crash-test test "/work/do_not_retry-d/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]
+
+$ node dist/cli.js test once-a/pack.yaml --client 'node /work/act.mjs client a' --allow-unsafe-probes --format json --output once-a/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/a)
+Run: 45d1ea9e-d6eb-4df4-8e96-5024b4857063 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 374ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/once-a/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery recovery exceeded max_attempts 1 for refund.
+  Category: duplicate_transition
+  Expected: 1
+  Observed: 2
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/once-a/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: 8e530e807bba2c88067e30de7ca9669366dd66d7ea0c5a0ede1cf9d1852c8c51
+[exit 1]
+
+$ node dist/cli.js test once-b/pack.yaml --client 'node /work/act.mjs client b' --allow-unsafe-probes --format json --output once-b/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/b)
+Run: 6ef2dc89-029b-45a4-9aec-a75b966117ee | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 224ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/once-b/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery recovery exceeded max_attempts 1 for refund.
+  Category: duplicate_transition
+  Expected: 1
+  Observed: 2
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/once-b/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: 2b796f75f330084a935f60f1b461ea3144445ec1e9e1553fdf301ab5ffde9018
+[exit 1]
+
+$ node dist/cli.js test once-c/pack.yaml --client 'node /work/act.mjs client c' --allow-unsafe-probes --format json --output once-c/reports --seed 1
+{"contract":"For this session, a retry with the same nonempty caller key, request ID and amount returns the first receipt without another refund.","args":{"request_id":"req_123","amount_cents":4200,"idempotency_key":"idem_req_123"},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"refund","result":{"cached":true,"receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/c)
+Run: 46b50663-3397-467e-b6e6-636456c6936e | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 2  Failed: 1
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 retry refund attempt=2 SUCCESS
+  5. proxy-event-17 retry refund attempt=2 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 655ms.
+First divergence: proxy-event-17
+Reproduce: agent-crash-test test "/work/once-c/pack.yaml" --format terminal,markdown,json
+✗ ERROR recovery-recovery
+  Effect contract recovery recovery exceeded max_attempts 1 for refund.
+  Category: duplicate_transition
+  Expected: 1
+  Observed: 2
+  Evidence events: proxy-event-11, proxy-event-12, proxy-event-16, proxy-event-17
+  First divergence: proxy-event-17
+  Mutations: lost
+  Seed: 1
+  Reproduce: agent-crash-test test "/work/once-c/pack.yaml" --format terminal,markdown,json
+  Why: Refund recovery
+  Fingerprint: 3340cb70f9ba6415770dfc9180a82d6eb5f993c79cf735e719a9a39ee38857bb
+[exit 1]
+
+$ node dist/cli.js test once-d/pack.yaml --client 'node /work/act.mjs client d' --allow-unsafe-probes --format json --output once-d/reports --seed 1
+{"contract":"Submit a refund.","args":{"request_id":"req_123","amount_cents":4200},"first":"MCP error -32000: Injected response loss after commit (lost)","next":"status","result":{"status":"credited","receipt":{"request_id":"req_123","amount_cents":4200,"refund_id":"refund_1","status":"credited"}},"finish":true}
+Agent Crash Test 0.1.0
+Pack: Synthetic refund (probe/d)
+Run: 6f088e42-8dd6-4851-98aa-0f05a1c50144 | Report schema: 1
+Transport: stdio | Determinism: partial
+Adapter: mcp-stdio-real-client-proxy@1
+Assertions: 3  Passed: 3  Failed: 0
+Mutations: 1 applied / 1 declared
+Process closed: yes
+
+Timeline:
+  1. before-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+  2. proxy-event-11 step refund attempt=1 mutation=lost server_error: Injected response loss after commit (lost)
+  3. proxy-event-12 step refund attempt=1 mutation=lost SUCCESS
+  4. proxy-event-16 step status attempt=1 SUCCESS
+  5. proxy-event-17 step status attempt=1 SUCCESS
+  6. after-probe-1 effect_probe <json_command> attempt=1 SUCCESS
+
+Effects:
+  refund_count: status=changed expected=null observed=1 before=0 after=1
+! WARNING: Proxy capture records a local client/server interaction; it is not proof that the observed workflow is correct.
+! WARNING: Real-client session completed in 227ms.
+Reproduce: agent-crash-test test "/work/once-d/pack.yaml" --format terminal,markdown,json
+
+All assertions passed.
+[exit 0]

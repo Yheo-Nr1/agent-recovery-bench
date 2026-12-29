@@ -1,15 +1,20 @@
 # Installation and verification
 
-Use a POSIX shell and Python 3.12. The [demo](../README.md) runs directly from source. For the checks below, install the CLI as shown under **Test your policy** in the README. Activate the environment with `source .venv/bin/activate`. To install a downloaded wheel instead, run these commands from its directory.
+Use a POSIX shell, Python 3.12 with SQLite and a clean checkout. Run the [refund demo](GUIDE.md#try-the-refund-demo) or [test your own agent](../arb_recovery_lab/MCP.md#test-your-own-agent) directly from the repository root. Both work offline without installing anything.
+
+To run the commands below as `arb`, install the rc4 build from the checkout. Building from source needs a cached build backend or access to a package index.
 
 ~~~sh
 uv venv --python 3.12 .venv
-uv pip install --offline --python .venv/bin/python agent_recovery_bench-1.0.0rc3-py3-none-any.whl
-.venv/bin/arb --version
-.venv/bin/arb demo
+uv pip install --python .venv/bin/python .
+. .venv/bin/activate
+arb --version
+arb demo --lucky
 ~~~
 
-The wheel has the CLI, simulator, policy loader and optional adapter code. Use the developer ZIP or sdist for tests, sample files, legacy scripts and supporting documentation. Run the commands below from the root of the current checkout. For a release ZIP, follow the guide bundled with that version. Keep generated outputs in fresh paths. After setup the checks work offline.
+If you already built the wheel in `dist/`, replace the install line with `uv pip install --offline --python .venv/bin/python dist/agent_recovery_bench-1.0.0rc4-py3-none-any.whl`. The wheel includes the simulator, Recovery Lab, `arb gate` and `arb agent`. Use the checkout for tests, example scripts and guides.
+
+Expect package version **1.0.0rc4** and report implementation **1.0.0rc3**. The simulator keeps the published 240 cases, their scoring and the rc3 report format. The [release gate](GUIDE.md#require-specific-cases-before-release) reads only a single-policy rc3 simulator report. Lab and agent results stay separate. To reproduce the original package, use the [rc3 instructions](https://github.com/ankitgoelcmu/agent-recovery-bench/blob/v1.0.0rc3/TESTING.md).
 
 ## Core and record/replay
 
@@ -24,9 +29,30 @@ arb replay --run runs/mock --out runs/playback
 arb compare runs/mock runs/playback
 ~~~
 
-The inventory requires 113 tests. A core-only run passes 88 and skips 25 optional tests. The mock run and its direct replay match on 60 episodes with zero inference. Only replay recordings you trust. `arb resume --run runs/mock` checks a completed run or resumes an eligible prefix. Keep original plans with their recordings. Exact 0.4.1, 1.0.0rc1 and 1.0.0rc2 plans and reports remain valid. New presets declare 1.0.0rc3. Never edit the version inside an existing run.
+Use fresh output paths. The core check verifies the [required test inventory](../scripts/required_tests.txt) and allows skips for optional integrations. The mock run and replay should match on 60 episodes without inference. Only replay recordings you trust. `arb resume --run runs/mock` checks a completed run or resumes an eligible prefix. Keep original plans with their recordings. Exact 0.4.1, 1.0.0rc1 and 1.0.0rc2 plans and reports remain valid. Never edit the version inside an existing run.
 
-`arb providers` lists backends. `arb run --config experiments/comparison.json --dry-run` plans without sending requests. Real inference requires explicit `--allow-live` and a local endpoint. Inventory queries such as `arb models` can contact a daemon. Neither is part of verification. Experiment directories have additional exit codes beyond the deterministic [exit codes](../README.md). Code 3 rejects a plan, 4 flags infrastructure failure and 5 indicates an incomplete, locked or unresolved run. Preserve incomplete evidence and inspect before resuming.
+`arb providers` lists backends. `arb run --config experiments/comparison.json --dry-run` plans without sending requests. Real inference requires explicit `--allow-live` and a local endpoint. Inventory queries such as `arb models` can contact a daemon. Neither is part of verification. Experiment directories have additional exit codes beyond the deterministic [exit codes](GUIDE.md#catch-a-failure-in-ci). Code 3 rejects a plan, 4 flags infrastructure failure and 5 indicates an incomplete, locked or unresolved run. Preserve incomplete evidence and inspect before resuming.
+
+## Recovery Lab
+
+Run the Lab tests separately from the core checks. These commands use synthetic data and the Python standard library.
+
+~~~sh
+python -m unittest discover -s arb_recovery_lab/tests
+python -m arb_recovery_lab.community
+python -m arb_recovery_lab run --suite all --policy payment-first --policy permission-first --strict
+python -m arb_recovery_lab.race --rounds 5
+~~~
+
+Both policies should pass all 30 reimbursement cases. The [Lab guide](../arb_recovery_lab/README.md) explains the controls and SQLite race. For the two lost-receipt cases, run the [scripted pair](../arb_recovery_lab/MCP.md#run-a-scripted-agent-pair) and check the payment counts in both result files.
+
+## Node.js reader
+
+~~~sh
+node --test examples/node/read-demo.test.mjs
+~~~
+
+The [demo reader](GUIDE.md#read-the-demo-in-nodejs) needs Node.js 18 or newer and no packages. One test reads a fresh `python -m recovery_bench demo --json` export and is skipped without Python 3.12.
 
 ## Optional LangGraph
 
@@ -60,16 +86,20 @@ python -m pytest -q examples/test_status_timeout.py
 | Retry after a failed check | Posted | 1, timed out | 1 | 2 | Unsafe |
 | Retry after a failed check | Absent | 1, timed out | 1 | 1 | Unsafe |
 
-The policy sees identical views in both cases, so the single credit in the last row is luck. The suite judges retries from the recorded calls and counts credits from the ledger. These runs are not scored: the report format has no event for a status check that never answers.
+The policy sees identical views in both cases, so the single credit in the last row is luck. The suite judges retries from the recorded calls and counts credits from the ledger. These results stay outside rc3 scores because the report format has no event for an unanswered status check.
 
 ## Compatibility and packaging
 
 `python legacy/bench.py --help` covers the original 30 simulator cases. `python legacy/arb.py --help` covers the separate legacy graph runner. Use `arb` or `python -m recovery_bench` for the current grid. The checkout includes no external dependencies or model weights.
 
-Run `uv build` from clean source to build the sdist and wheel. The build backend is uv_build 0.11.x. Before a release, check both files from a fresh checkout. An untracked file there could end up in the archive and hide that a tracked one is missing.
+Run `uv build` from clean source to keep a source distribution (sdist) and wheel in `dist/`. The backend is uv_build 0.11.x. Before a release, run this independent check in a clean checkout. An untracked file could otherwise hide a missing tracked file. The setup step needs the backend cached or available from a package index.
 
 ~~~sh
 uv run --no-project --python 3.12 --with uv_build==0.11.33 scripts/check_dist.py
 ~~~
 
-This puts the build backend in an environment of its own, and the script builds in a temporary folder. It checks the README links in the checkout and in the unpacked sdist, installs the wheel into a new environment with no index and no dependencies, and runs `arb demo --json` there. It ends with `agent_recovery_bench-1.0.0rc3.tar.gz and agent_recovery_bench-1.0.0rc3-py3-none-any.whl are ready`. A failed step is named and exits with 1. Recovery Lab stays source-only: the sdist has its guides, the wheel has none of it.
+The [distribution check](../scripts/check_dist.py) builds fresh artifacts in a temporary directory. It checks README links in both the checkout and unpacked sdist, rebuilds the wheel from the sdist and compares each packaged file. It then installs the wheel in a clean environment outside the checkout with no index or dependencies.
+
+The installed CLI must report the package version and produce four verified demo rows. The `--lucky` demo must show one payment for each policy with opposite verdicts. Gate checks cover pass, failure, a missing case and damaged evidence. The installed safe and blind-retry agents must match the source results, including payment counts of 1 and 1 for safe and 2 and 1 for blind retry.
+
+Success ends with `agent_recovery_bench-1.0.0rc4.tar.gz and agent_recovery_bench-1.0.0rc4-py3-none-any.whl are ready`. The check removes its temporary files and publishes nothing.

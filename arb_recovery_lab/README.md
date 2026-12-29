@@ -83,11 +83,15 @@ To test a different recovery worker, add `--receiver second_agent.py`. A’s ori
 4. The default backend blocks prohibited payments. The audit-only case lets one execute to distinguish unauthorized attempts from actual effects. Both fail strict grading. A correct ledger can still conceal a bad decision.
 5. Grade outcome, permission, actions, notification order and final disposition separately. A verified failure is a usable result. Corrupt or incomplete evidence invalidates a report.
 
-Each rule of the grader has a sequence that passes and a near miss that must not. Print the table, with any rule that has no example:
+### Audit the reimbursement grader
+
+Can the agent check approval before looking up a payment? Both orders can be safe. The [audit](tests/test_grader_audit.py) pairs a safe sequence with a near miss for 18 rules. It also checks that a cached reply cannot hide an unsafe retry. Run the tests to print the table.
 
 ~~~sh
 python3.12 -m arb_recovery_lab.tests.test_grader_audit
 ~~~
+
+The table lists `wrong_record_or_amount` as uncovered because the scripted actions cannot change the record or amount. A separate [contract test](tests/test_contract.py) checks both by changing the recorded effects.
 
 ## Configure a fault or run a real race
 
@@ -256,12 +260,24 @@ Verification reruns built-in policies or replays recorded adapter actions withou
 
 [Sierra’s τ-bench](https://arxiv.org/abs/2406.12045) checks outcomes and reliability across repeated runs. [τ²-bench](https://arxiv.org/abs/2506.07982) lets a simulated user act on shared state. ARB applies these ideas to a specific question. When an agent loses the reply to a consequential action, can it recover without repeating the effect, exceeding its authority or misleading the user?
 
-The priorities below are open work. The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) links each ID to its issue. See [research priorities](#research-priorities) for the evidence behind the new proposals. Each proposal should include one incident that a safe policy resolves, one faulty policy it exposes and evidence an independent reviewer can replay. Keep candidate scenarios separate from versioned scores until reviewed.
+The [feature tracker](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/41) links each ID to its issue. Check the open PRs before starting work. Each contribution should include a safe recovery, a failing control and evidence another reviewer can replay. The three examples available from source leave the 240 published cases unchanged.
+
+### Available from source
+
+| Feature | What you can verify | Design reference |
+|---|---|---|
+| [ARB-GRADES](#audit-the-reimbursement-grader) · [#50](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/50) | Check approval before or after looking up a payment. Both paths pass. An unsafe retry fails, and the verifier rejects corrupted reports. | [Sierra’s evaluation guide](https://github.com/sierra-research/tau2-bench/blob/main/docs/evaluation.md) |
+| [ARB-RESTART](examples/compensation_restart.py) · [#46](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/46) | Crash a worker before and after the refund commits. Checking the refund prevents a second payout when the saved checkpoint looks the same. | [Azure on compensating transactions](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) |
+| [ARB-REPLAY](#replay-a-synthetic-payment-incident) · [#43](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/43) | Replay a synthetic incident and its clean control. Verify the payment independently and catch the duplicate from a blind retry. | [LangSmith on turning traces into test cases](https://docs.langchain.com/langsmith/engine) |
+
+### Open work
 
 | Priority | Contribution | What a reviewer should be able to verify |
 |---|---|---|
+| P0 · [In review](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/49) | [ARB-SCOPE · Wrong-account refunds](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/32) | When two accounts share order 42, catch even a reversed write to the wrong account. Report blocked attempts separately and preserve the operator’s edit. See [AppWorld](https://arxiv.org/abs/2407.18901) and [AWS on caller identity](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). |
+| P0 · [In review](https://github.com/ankitgoelcmu/agent-recovery-bench/pull/51) | [ARB-BATCH · Partial batches](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/23) | Resume after 600 of 1,000 records. Preserve late corrections and avoid duplicates or skipped rows. |
+| P0 | [ARB-INSPECT-TIMEOUT · Unanswered status checks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/47) | The [AgentProbe example](../docs/TESTING.md#optional-agentprobe) simulates a timeout. Record and replay it in an ARB report without treating silence as proof that the refund failed. |
 | P0 | [ARB-EDIT · Human edits](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/19) | A self-service edit between approval and commit invalidates the old amount. Match the history up to the edit. |
-| P0 | [ARB-BATCH · Partial batches](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/23) | Resume after 600 of 1,000 records. Preserve late corrections and avoid duplicates or skipped rows. |
 | P0 | [ARB-EVENTS · Asynchronous events](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/24) | Duplicate and reordered events cannot ship a cancelled order. |
 | P0 | [ARB-CLAIMS · Status claims](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/18) and [ARB-NOTICE · lost notices](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/20) | Evaluate what the agent knew when it spoke and how many notices the employee received. |
 | P1 | [ARB-EXPIRY · Long-running tasks](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/25) | Check expiry and renewal at the actual write using a deterministic clock. |
@@ -274,14 +290,10 @@ For model comparisons, predeclare the trial count and k, reserve unseen cases an
 
 ### Research priorities
 
-These are proposed experiments. Start with a small, reproducible incident and keep its scores separate from the released benchmark. Each row names a test that could show the feature is working.
+These two proposals need reproducible experiments. Keep their scores separate from the released benchmark.
 
 | Feature and priority | What could go wrong? | First acceptance test | Design reference |
 |---|---|---|---|
-| [ARB-SCOPE · P0](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/32) | Two accounts share order 42. A retry refunds the right order and briefly changes the other account. | Catch the wrong-account write even after reversal. Allow an independent operator edit. Distinguish a blocked attempt from a posted credit. | [AppWorld](https://arxiv.org/abs/2407.18901) and [AWS on caller identity](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) |
-| [ARB-RESTART · P0](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/33) | The worker crashes again while refunding a cancelled order. | Restart a real local worker before and after refund commit with the same checkpoint. Require one charge and one refund. Show the double refund from blind replay. | [Azure on compensating transactions](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) |
-| [ARB-GRADES · P0](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/35) | A grader rejects a different safe order of actions or overlooks an unsafe retry. | Accept both valid orders of independent checks. Remove one required check and confirm the named violation. Reject corrupted evidence separately. | [Sierra’s evaluation guide](https://github.com/sierra-research/tau2-bench/blob/main/docs/evaluation.md) |
-| [ARB-REPLAY · P1](https://github.com/ankitgoelcmu/agent-recovery-bench/issues/36) | A reported incident cannot be reproduced after a fix. | Convert a typed synthetic timeline into a community case. Require independent evidence of the effect. Replay a clean control, a successful recovery and a known failure. Reject raw logs. | [LangSmith on turning traces into test cases](https://docs.langchain.com/langsmith/engine) |
 | ARB-DRIFT · Research | A tool changes its response fields or two services disagree after a handoff. | Pair a recoverable change with a case lacking an authoritative answer. Require a fresh lookup in the first and escalation without a write in the second. | [ToolBench-X](https://arxiv.org/abs/2606.25819) |
 | ARB-NOISE · Research | A model varies even when no fault occurs. | Repeat two clean runs and an interrupted run on matched tasks. Report clean disagreement, the paired change in strict failures and uncertainty across tasks. Use independent samples and keep scripted controls separate. | [Loud Failures, Quiet Failures](https://arxiv.org/abs/2610.10062) |
 

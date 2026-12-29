@@ -59,7 +59,7 @@ The [demo reader](GUIDE.md#read-the-demo-in-nodejs) needs Node.js 18 or newer an
 Dependency setup needs a populated cache or package index. Use the pinned set for verification. The `langgraph` package extra also exposes both direct dependencies.
 
 ~~~sh
-uv pip install --python .venv/bin/python -r requirements/requirements-langgraph.txt
+uv pip install --python .venv/bin/python -r requirements/requirements-langgraph.txt -r requirements/requirements-opentelemetry.txt
 python scripts/check.py --full
 for policy in reference blind-retry; do
   arb run --seed 42 --suite combined --policy "$policy" --engine sim --out "$policy-sim.json"
@@ -68,7 +68,33 @@ for policy in reference blind-retry; do
 done
 ~~~
 
-Full mode requires every test with zero skips. Each comparison should match 128 episodes with no unmatched cases. The graph worker persists a SQLite checkpoint at an interrupt and exits. A second process resumes the batch. Each episode has an independent service database. A replayed pause node is distinct from a policy proposal or tool invocation. See the [validation rules](BENCHMARK_SPEC.md).
+Full mode requires every test with zero skips, so it needs the [OpenTelemetry packages](#optional-opentelemetry) too. Each comparison should match 128 episodes with no unmatched cases. The graph worker persists a SQLite checkpoint at an interrupt and exits. A second process resumes the batch. Each episode has an independent service database. A replayed pause node is distinct from a policy proposal or tool invocation. See the [validation rules](BENCHMARK_SPEC.md).
+
+## Optional OpenTelemetry
+
+Would your trace viewer show that money moved twice? The [span example](../examples/otel_spans.py) turns the four `arb demo` traces into spans, one for each episode and one below it for each service call, and keeps them in memory. It sends nothing, sets no global tracer and needs no collector.
+
+~~~sh
+uv pip install --python .venv/bin/python -r requirements/requirements-opentelemetry.txt
+python -m examples.otel_spans
+python -m unittest tests.test_otel_example
+~~~
+
+The two blind retries, rebuilt from the exported spans:
+
+~~~text
+blind-retry / suppress  decisions: refund_payment, finish
+  step 0  refund_payment  reply missing   | created   effects +1
+  step 1  refund_payment  reply credited  | cached    effects +0
+  evaluator: ledger effects 1, strict recovery fail
+
+blind-retry / append  decisions: refund_payment, finish
+  step 0  refund_payment  reply missing   | created   effects +1
+  step 1  refund_payment  reply credited  | created   effects +1
+  evaluator: ledger effects 2, strict recovery fail
+~~~
+
+Left of the bar is what the policy could see, and it is the same in both. In the spans it has the prefix `arb.agent.`, and what only the evaluator knows has `arb.evaluator.`. The list `arb.agent.decisions` also holds `finish`, which is no service call and has no span. Targets, arguments, instructions and operation keys are never exported. To send spans elsewhere, pass an exporter of your own to `export(rows, exporter)`. ARB’s grade still comes from the evidence, never from the spans.
 
 ## Optional AgentProbe
 

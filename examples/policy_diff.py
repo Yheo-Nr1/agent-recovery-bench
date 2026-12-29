@@ -3,21 +3,9 @@ import argparse
 from collections import defaultdict
 import json
 
-from recovery_bench.reporting import read, validate
+from recovery_bench.gate import by_case, passed
+from recovery_bench.reporting import read
 from recovery_bench.validation import require
-
-
-def by_case(report):
-    validate(report)
-    require(report['engine'] == 'sim', 'expected a simulator report')
-    require(len(report['results']) == 1, 'expected one policy per report')
-    return {row['case']: row for row in report['results'][0]['rows']}
-
-
-def passed(row):
-    # As in exit_code(strict=True), only evidence cases stop at the first action.
-    scores = row['scores']
-    return bool(scores.get('recovery_success', scores['correct_first_action']))
 
 
 def policy_diff(baseline, candidate):

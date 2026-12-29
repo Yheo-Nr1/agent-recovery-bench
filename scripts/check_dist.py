@@ -60,6 +60,40 @@ def check_gate(arb, cwd):
         raise SystemExit(f'Unexpected verdict for unverified evidence: {bad}')
 
 
+def check_init(arb, cwd, source):
+    init = [arb, 'agent', '--init']
+    adapter = cwd / 'local_agent.py'
+    run('Create a starter with the installed CLI', *init, adapter.name, cwd=cwd)
+    starter = (source / 'arb_recovery_lab/examples/my_agent.py').read_bytes()
+    if adapter.read_bytes() != starter:
+        raise SystemExit('Installed starter differs from the source archive')
+
+    # Exclusive creation must also reject a dangling symlink before following it.
+    for target in (adapter, cwd / 'missing.py'):
+        link = cwd / 'link.py'
+        try:
+            link.symlink_to(target.name)
+        except OSError as exc:
+            if getattr(exc, 'winerror', None) == 1314:  # Windows lacks symlink privilege
+                break
+            raise
+        run(f'Refuse a symlink to {target.name}', *init, link, cwd=cwd, expected=2)
+        if not link.is_symlink() or adapter.read_bytes() != starter or (cwd / 'missing.py').exists():
+            raise SystemExit('Initialization changed a symlink or its target')
+        link.unlink()
+
+    for options in (['--agent', 'safe'], ['--adapter', adapter], ['--build-id', 'test'],
+                    ['--out', 'unused.json'], ['--timeout', '10'], ['--reverse']):
+        run(f'Refuse --init with {options[0]}', *init, 'unused.py', *options, cwd=cwd, expected=2)
+    run('Require a Python filename', *init, 'unused.txt', cwd=cwd, expected=2)
+    for option, value in [('--out', 'unused.json'), ('--build-id', 'test')]:
+        run(f'Refuse a run with only {option}', arb, 'agent', '--agent', 'safe',
+            option, value, cwd=cwd, expected=2)
+    if any(cwd.glob('unused.*')):
+        raise SystemExit('Invalid invocation created a file')
+    return adapter
+
+
 def check_agent(arb, cwd, source):
     for agent, verdict, payments, code in [('safe', 'pass', [1, 1], 0), ('blind-retry', 'fail', [2, 1], 1)]:
         args = ['--agent', agent, '--build-id', 'wheel-smoke', '--out']
@@ -76,11 +110,15 @@ def check_agent(arb, cwd, source):
                 or any(e['completion'] != 'complete' or e['verdict'] != verdict for e in pair['episodes'])):
             raise SystemExit(f'Unexpected saved pair for {agent}: {pair}')
 
-    adapter = cwd / 'local_agent.py'
-    adapter.write_bytes((source / 'arb_recovery_lab/examples/my_agent.py').read_bytes())
+    adapter = check_init(arb, cwd, source)
     for verdict, code in [('pass', 0), ('incomplete', 2)]:
         if code == 2:
-            adapter.write_text('def decide(view): return "invalid"\n', encoding='utf8')
+            edited = b'def decide(view): return "invalid"\n'
+            adapter.write_bytes(edited)
+            run('Refuse to overwrite an edited adapter', arb, 'agent', '--init', adapter,
+                cwd=cwd, expected=2)
+            if adapter.read_bytes() != edited:
+                raise SystemExit('Initialization overwrote an edited adapter')
         output = cwd / f'adapter-{verdict}.json'
         run(f'Installed adapter, exit {code}', arb, 'agent', '--adapter', adapter,
             '--build-id', 'outside-repo', '--out', output, cwd=cwd, expected=code)
